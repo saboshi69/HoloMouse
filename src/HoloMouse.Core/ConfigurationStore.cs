@@ -157,6 +157,12 @@ public sealed class ConfigurationStore
             configuration.SchemaVersion = 3;
         }
 
+        if (configuration.SchemaVersion < 4)
+        {
+            configuration.Settings.LowLatencyTracking = true;
+            configuration.SchemaVersion = 4;
+        }
+
         var themeIds = configuration.Themes.Select(x => x.Id).ToHashSet();
         foreach (var profile in configuration.Profiles)
         {

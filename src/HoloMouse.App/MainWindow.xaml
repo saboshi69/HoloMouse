@@ -292,6 +292,8 @@
                                 <CheckBox x:Name="StartWithWindowsCheck" Content="Start HoloMouse when I sign in" Click="SettingsControl_Changed" />
                                 <CheckBox x:Name="StartMinimizedCheck" Content="Launch directly to the tray" Click="SettingsControl_Changed" />
                                 <CheckBox x:Name="HideCursorHiddenCheck" Content="Hide overlay when Windows reports the system cursor hidden" Click="SettingsControl_Changed" />
+                                <CheckBox x:Name="LowLatencyTrackingCheck" Content="Low-latency cursor tracking (recommended)" Click="SettingsControl_Changed"
+                                          ToolTip="When trails are off, moves the click-through overlay at up to 240 Hz. No hooks, injection, or input simulation." />
                                 <Separator Margin="0,16" Background="{StaticResource BorderBrush}" />
                                 <TextBlock Text="PAUSE HOTKEY" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                 <TextBox x:Name="HotkeyBox" IsReadOnly="True" PreviewKeyDown="HotkeyBox_PreviewKeyDown" Margin="0,7,0,0" />
@@ -311,7 +313,7 @@
                             <Border Background="{StaticResource Surface1Brush}" CornerRadius="14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="24">
                                 <StackPanel>
                                     <TextBlock Text="What HoloMouse does" FontSize="19" FontWeight="SemiBold" />
-                                    <TextBlock Text="It asks Windows for the foreground application and cursor position, then draws a non-activating, click-through transparent window. Native calls: GetForegroundWindow, GetWindowThreadProcessId, IsIconic, OpenProcess with PROCESS_QUERY_LIMITED_INFORMATION only, QueryFullProcessImageName, CloseHandle, GetCursorPos, GetCursorInfo, GetWindowLongPtr, SetWindowLongPtr, SetWindowPos, GetDpiForWindow, RegisterHotKey, and UnregisterHotKey. It never requests process-memory permissions."
+                                    <TextBlock Text="It asks Windows for the foreground application and cursor position, then draws a non-activating, click-through transparent window. Native calls: GetForegroundWindow, GetWindowThreadProcessId, IsIconic, OpenProcess with PROCESS_QUERY_LIMITED_INFORMATION only, QueryFullProcessImageName, CloseHandle, GetCursorPos, GetCursorInfo, GetWindowLongPtr, SetWindowLongPtr, SetWindowPos, GetDpiForWindow, CreateWaitableTimerEx, SetWaitableTimerEx, WaitForSingleObject, CancelWaitableTimer, RegisterHotKey, and UnregisterHotKey. It never requests process-memory permissions."
                                                TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,18" />
                                     <TextBlock Text="What it never does" FontSize="19" FontWeight="SemiBold" />
                                     <TextBlock Text="No DLL injection, process memory reads, drivers, kernel code, input simulation, macros, game-file changes, Riot APIs, administrator elevation, telemetry, accounts, updater, or background network traffic."
@@ -324,7 +326,7 @@
                                                TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="HoloMouse 0.2.0-alpha.2 · UNSIGNED DEVELOPMENT BUILD · MIT License · Windows x64" Foreground="{StaticResource TextMutedBrush}" Margin="4,16,0,0" />
+                            <TextBlock Text="HoloMouse 0.2.0-alpha.3 · UNSIGNED DEVELOPMENT BUILD · MIT License · Windows x64" Foreground="{StaticResource TextMutedBrush}" Margin="4,16,0,0" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

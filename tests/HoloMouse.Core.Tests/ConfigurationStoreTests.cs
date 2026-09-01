@@ -1,5 +1,6 @@
 using HoloMouse.Core;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace HoloMouse.Core.Tests;
 
@@ -15,6 +16,7 @@ public sealed class ConfigurationStoreTests : IDisposable
         var configuration = store.Load();
 
         Assert.NotEmpty(configuration.Themes);
+        Assert.True(configuration.Settings.LowLatencyTracking);
         Assert.True(File.Exists(store.ConfigurationPath));
         Assert.True(File.Exists(store.BackupPath));
     }
@@ -93,6 +95,24 @@ public sealed class ConfigurationStoreTests : IDisposable
         Assert.Equal(16, migrated.Themes.Count);
         Assert.Contains(migrated.Themes, theme => theme.Name == "Aurora Glow Circle" && theme.OutlineWidth == 0);
         Assert.Contains(migrated.Themes, theme => theme.Name == "Spectral Glow Arrow" && theme.OutlineWidth == 0);
+    }
+
+    [Fact]
+    public void VersionThreeConfigurationEnablesLowLatencyTracking()
+    {
+        Directory.CreateDirectory(_root);
+        var store = new ConfigurationStore(_root);
+        var versionThree = BuiltInConfiguration.Create();
+        var node = JsonSerializer.SerializeToNode(versionThree, ConfigurationStore.CreateJsonOptions())!.AsObject();
+        node["schemaVersion"] = 3;
+        node["settings"]!.AsObject().Remove("lowLatencyTracking");
+        File.WriteAllText(store.ConfigurationPath,
+            node.ToJsonString(ConfigurationStore.CreateJsonOptions()));
+
+        var migrated = store.Load();
+
+        Assert.Equal(AppConfiguration.CurrentSchemaVersion, migrated.SchemaVersion);
+        Assert.True(migrated.Settings.LowLatencyTracking);
     }
 
     public void Dispose()

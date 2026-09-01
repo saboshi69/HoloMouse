@@ -15,6 +15,7 @@ internal sealed class CursorOverlayWindow : Window
     private readonly Func<OverlaySnapshot> _snapshotProvider;
     private readonly Action<string?> _activeProfileChanged;
     private readonly CursorOverlayVisual _visual = new();
+    private readonly NativeCursorTrackingLoop _nativeTracking = new();
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly List<TrailSample> _trail = [];
@@ -123,7 +124,10 @@ internal sealed class CursorOverlayWindow : Window
         }
         UpdateTrail();
         var hasTrail = _trail.Count > 0;
-        var dpiChanged = moved && !hasTrail && IsVisible && MoveStaticOverlayWindow();
+        var lowLatencyTracking = snapshot.Configuration.Settings.LowLatencyTracking &&
+                                 _nativeTracking.IsAvailable && !hasTrail;
+        var dpiChanged = moved && !hasTrail && IsVisible &&
+                         (lowLatencyTracking ? HasDpiScaleChanged() : MoveStaticOverlayWindow());
         var animated = _theme.HueCycleEnabled || _theme.PulseEnabled;
         var frameInterval = moved && hasTrail ? 8 : 16;
         var frameDue = now - _lastRender >= TimeSpan.FromMilliseconds(frameInterval);
@@ -133,7 +137,10 @@ internal sealed class CursorOverlayWindow : Window
             _lastRender = now;
             _renderInvalidated = false;
         }
-        SetTimerInterval(now - _lastMovement < TimeSpan.FromMilliseconds(250) ? 4 : 16);
+        UpdateNativeTracking(lowLatencyTracking && IsVisible);
+        SetTimerInterval(lowLatencyTracking
+            ? 16
+            : now - _lastMovement < TimeSpan.FromMilliseconds(250) ? 4 : 16);
     }
 
     private void SetTimerInterval(double milliseconds)
@@ -266,8 +273,30 @@ internal sealed class CursorOverlayWindow : Window
         return changed;
     }
 
+    private bool HasDpiScaleChanged()
+    {
+        if (_handle == 0)
+        {
+            return false;
+        }
+
+        var dpiScale = Math.Max(1, NativeMethods.GetDpiForWindow(_handle)) / 96d;
+        var changed = Math.Abs(dpiScale - _lastDpiScale) > 0.001;
+        _lastDpiScale = dpiScale;
+        return changed;
+    }
+
+    private void UpdateNativeTracking(bool enabled)
+    {
+        var padding = _theme is null
+            ? 0
+            : (int)Math.Ceiling(_theme.Size + _theme.GlowRadius + 12);
+        _nativeTracking.Update(_handle, enabled, padding, padding);
+    }
+
     private void HideOverlay()
     {
+        UpdateNativeTracking(false);
         _trail.Clear();
         _cursorValid = false;
         _renderInvalidated = true;
@@ -280,6 +309,8 @@ internal sealed class CursorOverlayWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _timer.Stop();
+        UpdateNativeTracking(false);
+        _nativeTracking.Dispose();
         base.OnClosed(e);
     }
 

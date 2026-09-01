@@ -17,9 +17,16 @@ internal static class NativeMethods
     internal const int MaNoActivate = 3;
     internal const int WmHotkey = 0x0312;
     internal const uint SwpNoActivate = 0x0010;
+    internal const uint SwpNoSize = 0x0001;
+    internal const uint SwpNoZOrder = 0x0004;
+    internal const uint SwpNoOwnerZOrder = 0x0200;
+    internal const uint SwpNoSendChanging = 0x0400;
     internal const uint SwpShowWindow = 0x0040;
     internal const uint ProcessQueryLimitedInformation = 0x1000;
     internal const int CursorShowing = 0x00000001;
+    internal const uint CreateWaitableTimerHighResolution = 0x00000002;
+    internal const uint TimerModifyState = 0x0002;
+    internal const uint Synchronize = 0x00100000;
     internal static readonly nint HwndTopmost = new(-1);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -66,6 +73,31 @@ internal static class NativeMethods
     [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool CloseHandle(nint handle);
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateWaitableTimerExW", CharSet = CharSet.Unicode, SetLastError = true)]
+    internal static extern nint CreateWaitableTimerEx(
+        nint timerAttributes,
+        string? timerName,
+        uint flags,
+        uint desiredAccess);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SetWaitableTimerEx(
+        nint timer,
+        ref long dueTime,
+        int period,
+        nint completionRoutine,
+        nint completionArgument,
+        nint wakeContext,
+        uint tolerableDelay);
+
+    [DllImport("kernel32.dll")]
+    internal static extern uint WaitForSingleObject(nint handle, uint milliseconds);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool CancelWaitableTimer(nint timer);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     internal static extern nint GetWindowLongPtr(nint window, int index);

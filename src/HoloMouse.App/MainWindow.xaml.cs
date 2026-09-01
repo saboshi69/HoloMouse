@@ -64,6 +64,7 @@ public partial class MainWindow : Window, IDisposable
         StartWithWindowsCheck.IsChecked = StartupManager.IsEnabled();
         StartMinimizedCheck.IsChecked = _configuration.Settings.StartMinimized;
         HideCursorHiddenCheck.IsChecked = _configuration.Settings.HideWhenSystemCursorHidden;
+        LowLatencyTrackingCheck.IsChecked = _configuration.Settings.LowLatencyTracking;
         HotkeyBox.Text = FormatHotkey(_configuration.Settings.PauseHotkey);
         SaveStatusText.Text = _store.RecoveredFromBackup
             ? "Recovered configuration from the last valid backup."
@@ -648,6 +649,7 @@ public partial class MainWindow : Window, IDisposable
         }
         _configuration.Settings.StartMinimized = StartMinimizedCheck.IsChecked == true;
         _configuration.Settings.HideWhenSystemCursorHidden = HideCursorHiddenCheck.IsChecked == true;
+        _configuration.Settings.LowLatencyTracking = LowLatencyTrackingCheck.IsChecked == true;
         SetStartup(StartWithWindowsCheck.IsChecked == true);
         SaveConfiguration("Settings saved");
     }

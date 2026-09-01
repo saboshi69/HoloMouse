@@ -31,7 +31,7 @@ Seeing League's original cursor in Custom pointer overlay mode is normal. HoloMo
 - Optional outline with true zero-width support
 - Size, hotspot, opacity, glow, pulse, hue cycling, and trail controls
 - Trails disabled by default
-- Cursor position sampling up to 240 Hz
+- Dedicated high-resolution cursor tracking up to 240 Hz when trails are off
 - Custom pointer overlay and Halo Assist modes
 - Tray controls, start with Windows, and global pause hotkey
 - Local configuration with automatic backup recovery
@@ -55,10 +55,12 @@ HoloMouse uses a transparent, non-activating, click-through Windows overlay. It 
 
 [Riot says overlays should continue to work with Vanguard](https://www.riotgames.com/en/DevRel/vanguard-faq), but Riot provides no third-party allow-list. No cursor utility can guarantee immunity from anti-cheat action. Test alpha builds in Practice Tool/PBE. Exclusive fullscreen is unsupported.
 
+See the [YoloMouse technical research](docs/yolomouse-technical-notes.md) for the public source reviewed and why HoloMouse does not copy its invasive replacement methods.
+
 <details>
 <summary>Windows APIs used</summary>
 
-`GetForegroundWindow`, `GetWindowThreadProcessId`, `IsIconic`, `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION`, `QueryFullProcessImageName`, `CloseHandle`, `GetCursorPos`, `GetCursorInfo`, `GetWindowLongPtr`, `SetWindowLongPtr`, `SetWindowPos`, `GetDpiForWindow`, `RegisterHotKey`, and `UnregisterHotKey`.
+`GetForegroundWindow`, `GetWindowThreadProcessId`, `IsIconic`, `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION`, `QueryFullProcessImageName`, `CloseHandle`, `GetCursorPos`, `GetCursorInfo`, `GetWindowLongPtr`, `SetWindowLongPtr`, `SetWindowPos`, `GetDpiForWindow`, `CreateWaitableTimerEx`, `SetWaitableTimerEx`, `WaitForSingleObject`, `CancelWaitableTimer`, `RegisterHotKey`, and `UnregisterHotKey`.
 
 </details>
 
@@ -86,7 +88,7 @@ Configuration and imported assets are stored under `%LOCALAPPDATA%\HoloMouse`.
 
 ## Release trust
 
-`0.2.0-alpha.2` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
+`0.2.0-alpha.3` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
 
 ## Legal
 

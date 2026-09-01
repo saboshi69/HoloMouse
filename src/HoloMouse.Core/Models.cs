@@ -29,7 +29,7 @@ public enum CursorShape
 
 public sealed class AppConfiguration
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public AppSettings Settings { get; set; } = new();
@@ -42,6 +42,7 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; }
     public bool StartMinimized { get; set; } = true;
     public bool HideWhenSystemCursorHidden { get; set; } = true;
+    public bool LowLatencyTracking { get; set; } = true;
     public HotkeyGesture PauseHotkey { get; set; } = HotkeyGesture.Default;
 }
 
