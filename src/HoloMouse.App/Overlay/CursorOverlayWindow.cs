@@ -154,13 +154,12 @@ internal sealed class CursorOverlayWindow : Window
 
     private void RefreshProfile(OverlaySnapshot snapshot)
     {
-        var foreground = NativeMethods.GetForegroundApplication();
-        var profile = foreground is null
-            ? null
-            : ProfileMatcher.Match(snapshot.Configuration.Profiles, foreground.ExecutableName, foreground.FullPath);
-        var theme = profile is null
-            ? null
-            : snapshot.Configuration.Themes.FirstOrDefault(x => x.Id == profile.ThemeId);
+        var foreground = snapshot.DesignerPreviewProfile is null || snapshot.DesignerPreviewTheme is null
+            ? NativeMethods.GetForegroundApplication()
+            : null;
+        var selection = OverlaySelection.Resolve(snapshot, foreground);
+        var profile = selection.Profile;
+        var theme = selection.Theme;
         if (!ReferenceEquals(_profile, profile) || !ReferenceEquals(_theme, theme))
         {
             _renderInvalidated = true;

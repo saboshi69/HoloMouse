@@ -7,7 +7,7 @@ Target: Windows 10 22H2 x64, unsigned development build
 ## Automated checks
 
 - Release build: passed with 0 warnings and 0 errors.
-- Unit tests: 32 passed, 0 failed, including hotspot positioning coverage for all center-drawn cursor shapes.
+- Unit tests: 34 passed, 0 failed, including hotspot positioning and Designer live-preview selection coverage.
 - NuGet vulnerability audit: no vulnerable direct or transitive packages reported.
 - Impeccable UI detector: no findings in the changed WPF views.
 - SPDX SBOM: 15 packages and 252 files.
@@ -34,8 +34,8 @@ Manual League/Vanguard, installer install/uninstall, mixed-DPI, multi-monitor, 1
 
 - `HoloMouse-0.2.0-alpha.4-win-x64.msi`
 
-  SHA-256: `e9de22ef69c12937f9ad0029b2c8b70da796694eadde038a98e3bf3be0dc7ecd`
+  SHA-256: `6c78a53e3e214327f610d24e9acbfd9e199aa23b2e86ba1b694d575abe04b0bf`
 
 - `HoloMouse-0.2.0-alpha.4-win-x64.zip`
 
-  SHA-256: `21f7bb688821a26997da3eb19193d6f26c82072eec4a58abe920c44aac4da2c8`
+  SHA-256: `04d20a0a0da318baacd78baf95cd450ba680cfed31322cad2ee289e369facfc1`

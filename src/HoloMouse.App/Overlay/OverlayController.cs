@@ -10,6 +10,8 @@ public sealed class OverlayController : IDisposable
     private readonly ManualResetEventSlim _ready = new(false);
     private Dispatcher? _dispatcher;
     private AppConfiguration _configuration;
+    private CursorProfile? _designerPreviewProfile;
+    private CursorTheme? _designerPreviewTheme;
     private bool _paused;
     private bool _sessionLocked;
     private bool _disposed;
@@ -42,6 +44,28 @@ public sealed class OverlayController : IDisposable
         }
     }
 
+    public void SetDesignerPreview(CursorTheme? theme, CursorDisplayMode mode)
+    {
+        lock (_gate)
+        {
+            if (theme is null)
+            {
+                _designerPreviewProfile = null;
+                _designerPreviewTheme = null;
+                return;
+            }
+
+            _designerPreviewTheme = theme.Clone();
+            _designerPreviewProfile = new CursorProfile
+            {
+                Id = Guid.Empty,
+                Name = "Designer preview",
+                DisplayMode = mode,
+                ThemeId = _designerPreviewTheme.Id
+            };
+        }
+    }
+
     public void TogglePaused()
     {
         lock (_gate)
@@ -62,7 +86,12 @@ public sealed class OverlayController : IDisposable
     {
         lock (_gate)
         {
-            return new OverlaySnapshot(_configuration, _paused, _sessionLocked);
+            return new OverlaySnapshot(
+                _configuration,
+                _paused,
+                _sessionLocked,
+                _designerPreviewProfile,
+                _designerPreviewTheme);
         }
     }
 
@@ -92,4 +121,9 @@ public sealed class OverlayController : IDisposable
     }
 }
 
-internal sealed record OverlaySnapshot(AppConfiguration Configuration, bool Paused, bool SessionLocked);
+internal sealed record OverlaySnapshot(
+    AppConfiguration Configuration,
+    bool Paused,
+    bool SessionLocked,
+    CursorProfile? DesignerPreviewProfile,
+    CursorTheme? DesignerPreviewTheme);

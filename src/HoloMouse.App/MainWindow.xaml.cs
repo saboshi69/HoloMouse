@@ -402,6 +402,7 @@ public partial class MainWindow : Window, IDisposable
         TrailDurationSlider.Value = theme?.TrailDurationMs ?? 0;
         DesignerPreview.Theme = theme;
         _loadingControls = false;
+        UpdateLiveMousePreview();
     }
 
     private void ThemeControl_Changed(object sender, RoutedEventArgs e)
@@ -417,7 +418,7 @@ public partial class MainWindow : Window, IDisposable
         ThemesList.Items.Refresh();
         if (LiveMousePreviewToggle.IsChecked == true)
         {
-            _overlay.UpdateConfiguration(_store.Clone(_configuration));
+            UpdateLiveMousePreview();
             SaveStatusText.Text = "Previewing design changes on the live mouse; save the design to keep them.";
         }
         else
@@ -430,14 +431,28 @@ public partial class MainWindow : Window, IDisposable
     {
         if (LiveMousePreviewToggle.IsChecked == true)
         {
-            _overlay.UpdateConfiguration(_store.Clone(_configuration));
-            SaveStatusText.Text = "Live mouse preview is on; unsaved design changes will appear immediately.";
+            UpdateLiveMousePreview();
+            SaveStatusText.Text = "Live mouse preview is on; the selected design will follow the mouse while you edit.";
         }
         else
         {
+            _overlay.SetDesignerPreview(null, CursorDisplayMode.Replacement);
             _overlay.UpdateConfiguration(_store.Clone(_savedConfiguration));
             SaveStatusText.Text = "Live mouse preview is off; restored the latest saved design.";
         }
+    }
+
+    private void UpdateLiveMousePreview()
+    {
+        if (LiveMousePreviewToggle.IsChecked != true || ThemesList.SelectedItem is not CursorTheme theme)
+        {
+            return;
+        }
+
+        var mode = PreviewModeCombo.SelectedItem is DisplayModeOption option
+            ? option.Mode
+            : CursorDisplayMode.Replacement;
+        _overlay.SetDesignerPreview(theme, mode);
     }
 
     private void HotspotSlider_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -635,6 +650,7 @@ public partial class MainWindow : Window, IDisposable
         if (PreviewModeCombo.SelectedItem is DisplayModeOption option)
         {
             DesignerPreview.DisplayMode = option.Mode;
+            UpdateLiveMousePreview();
         }
     }
 
