@@ -100,10 +100,37 @@
                                     <TextBlock Text="PROFILE NAME" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBox x:Name="ProfileNameBox" Margin="0,6,0,12" LostFocus="ProfileControl_Changed" />
                                     <CheckBox x:Name="ProfileEnabledCheck" Content="Profile enabled" Click="ProfileControl_Changed" />
-                                    <TextBlock Text="DISPLAY MODE" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,14,0,0" />
-                                    <ComboBox x:Name="ProfileModeCombo" Margin="0,6,0,0" SelectionChanged="ProfileControl_Changed" />
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="DISPLAY MODE" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Grid.Column="1" Text="Mode help" FontSize="11" Foreground="{StaticResource AccentBrush}"
+                                                   TextDecorations="Underline" Cursor="Help" ToolTipService.ShowDuration="30000">
+                                            <TextBlock.ToolTip>
+                                                <ToolTip>
+                                                    <TextBlock MaxWidth="300" TextWrapping="Wrap"
+                                                               Text="League may keep its hardware cursor above passive overlays. Use Halo Assist when that happens." />
+                                                </ToolTip>
+                                            </TextBlock.ToolTip>
+                                        </TextBlock>
+                                    </Grid>
+                                    <ComboBox x:Name="ProfileModeCombo" Margin="0,6,0,0" SelectionChanged="ProfileControl_Changed"
+                                              ToolTip="League may keep its hardware cursor above passive overlays. Use Halo Assist when that happens.">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Label}" Foreground="#101728" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock x:Name="ProfileModeHelpText" FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap" Margin="0,6,0,0" />
                                     <TextBlock Text="CURSOR DESIGN" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,14,0,0" />
-                                    <ComboBox x:Name="ProfileThemeCombo" DisplayMemberPath="Name" Margin="0,6,0,0" SelectionChanged="ProfileControl_Changed" />
+                                    <ComboBox x:Name="ProfileThemeCombo" Margin="0,6,0,0" SelectionChanged="ProfileControl_Changed">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" Foreground="#101728" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                     <TextBlock Text="TARGET APPLICATIONS" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,20,0,6" />
                                     <Border Background="#0D1424" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" MinHeight="120" Padding="8">
                                         <ListBox x:Name="TargetsList" DisplayMemberPath="DisplayName" />
@@ -167,15 +194,19 @@
                                     <Slider x:Name="HotspotYSlider" Minimum="0" Maximum="1" ValueChanged="ThemeControl_Changed" />
                                     <TextBlock Text="FILL COLOR" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0" />
                                     <Grid Margin="0,5,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <TextBox x:Name="FillColorBox" IsReadOnly="True" />
-                                        <Button x:Name="FillColorButton" Grid.Column="1" Content="Pick color…" Tag="Fill" Click="ChooseColor_Click" Margin="7,0,0,0" />
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="FillColorBox" Visibility="Collapsed" IsReadOnly="True" />
+                                        <Border x:Name="FillColorSwatch" Width="26" Height="26" CornerRadius="5"
+                                                BorderBrush="#AAB6D0" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="Pick color…" Tag="Fill" Click="ChooseColor_Click" Margin="7,0,0,0" />
                                     </Grid>
                                     <TextBlock Text="OUTLINE COLOR" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,0,0" />
                                     <Grid Margin="0,5,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <TextBox x:Name="OutlineColorBox" IsReadOnly="True" />
-                                        <Button x:Name="OutlineColorButton" Grid.Column="1" Content="Pick color…" Tag="Outline" Click="ChooseColor_Click" Margin="7,0,0,0" />
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="OutlineColorBox" Visibility="Collapsed" IsReadOnly="True" />
+                                        <Border x:Name="OutlineColorSwatch" Width="26" Height="26" CornerRadius="5"
+                                                BorderBrush="#AAB6D0" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="Pick color…" Tag="Outline" Click="ChooseColor_Click" Margin="7,0,0,0" />
                                     </Grid>
                                     <Grid Margin="0,10,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -185,9 +216,11 @@
                                     <Slider x:Name="OutlineSlider" Minimum="0" Maximum="12" TickFrequency="0.5" IsSnapToTickEnabled="True" ValueChanged="ThemeControl_Changed" />
                                     <TextBlock Text="GLOW COLOR" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0" />
                                     <Grid Margin="0,5,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <TextBox x:Name="GlowColorBox" IsReadOnly="True" />
-                                        <Button x:Name="GlowColorButton" Grid.Column="1" Content="Pick color…" Tag="Glow" Click="ChooseColor_Click" Margin="7,0,0,0" />
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="GlowColorBox" Visibility="Collapsed" IsReadOnly="True" />
+                                        <Border x:Name="GlowColorSwatch" Width="26" Height="26" CornerRadius="5"
+                                                BorderBrush="#AAB6D0" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="Pick color…" Tag="Glow" Click="ChooseColor_Click" Margin="7,0,0,0" />
                                     </Grid>
                                     <TextBlock Text="GLOW RADIUS / INTENSITY" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,0,0" />
                                     <Slider x:Name="GlowRadiusSlider" Minimum="0" Maximum="32" ValueChanged="ThemeControl_Changed" />
@@ -211,11 +244,15 @@
                                 <StackPanel>
                                     <TextBlock Text="LIVE CONTRAST PREVIEW" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="2,0,0,10" />
                                     <controls:CursorPreviewControl x:Name="DesignerPreview" Height="280" />
-                                    <ComboBox x:Name="PreviewModeCombo" Margin="0,12,0,0" SelectionChanged="PreviewModeCombo_SelectionChanged" />
+                                    <ComboBox x:Name="PreviewModeCombo" Margin="0,12,0,0" SelectionChanged="PreviewModeCombo_SelectionChanged">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Label}" Foreground="#101728" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="The preview uses both light and dark surfaces. Dual edges remain visible where a single-color cursor disappears."
-                                       TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="8,14,8,0" />
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -287,7 +324,7 @@
                                                TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="HoloMouse 0.2.0-alpha.1 · UNSIGNED DEVELOPMENT BUILD · MIT License · Windows x64" Foreground="{StaticResource TextMutedBrush}" Margin="4,16,0,0" />
+                            <TextBlock Text="HoloMouse 0.2.0-alpha.2 · UNSIGNED DEVELOPMENT BUILD · MIT License · Windows x64" Foreground="{StaticResource TextMutedBrush}" Margin="4,16,0,0" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

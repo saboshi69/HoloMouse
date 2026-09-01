@@ -29,7 +29,7 @@ public enum CursorShape
 
 public sealed class AppConfiguration
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public AppSettings Settings { get; set; } = new();
@@ -374,13 +374,47 @@ public static class BuiltInConfiguration
             Author = "HoloMouse"
         };
 
+        var auroraGlowCircle = new CursorTheme
+        {
+            Name = "Aurora Glow Circle",
+            Shape = CursorShape.Ring,
+            Size = 60,
+            FillColor = "#FFB8FBFF",
+            OutlineColor = "#00000000",
+            OutlineWidth = 0,
+            GlowColor = "#FF00E5FF",
+            GlowRadius = 20,
+            GlowIntensity = 1,
+            PulseEnabled = true,
+            PulseSpeed = 0.8,
+            Author = "HoloMouse"
+        };
+
+        var spectralGlowArrow = new CursorTheme
+        {
+            Name = "Spectral Glow Arrow",
+            Shape = CursorShape.Arrow,
+            Size = 58,
+            HotspotX = 0.06,
+            HotspotY = 0.06,
+            FillColor = "#FFFFFFFF",
+            OutlineColor = "#00000000",
+            OutlineWidth = 0,
+            GlowColor = "#FFA855F7",
+            GlowRadius = 20,
+            GlowIntensity = 1,
+            HueCycleEnabled = true,
+            HueSpeed = 0.1,
+            Author = "HoloMouse"
+        };
+
         return new AppConfiguration
         {
             Themes =
             [
                 prism, focus, comet, crosshair, solarDiamond, aquaChevron, magentaBrackets,
                 whiteBullseye, emberTriangle, limeHex, violetStar, iceOrbit, rubyBeacon,
-                spectrumSplitRing
+                spectrumSplitRing, auroraGlowCircle, spectralGlowArrow
             ],
             Profiles =
             [

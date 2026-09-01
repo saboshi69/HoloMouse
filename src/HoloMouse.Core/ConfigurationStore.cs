@@ -146,6 +146,17 @@ public sealed class ConfigurationStore
             configuration.SchemaVersion = 2;
         }
 
+        if (configuration.SchemaVersion < 3)
+        {
+            var builtIns = BuiltInConfiguration.Create().Themes;
+            foreach (var preset in builtIns.Where(preset => configuration.Themes.All(existing =>
+                         !string.Equals(existing.Name, preset.Name, StringComparison.OrdinalIgnoreCase))))
+            {
+                configuration.Themes.Add(preset);
+            }
+            configuration.SchemaVersion = 3;
+        }
+
         var themeIds = configuration.Themes.Select(x => x.Id).ToHashSet();
         foreach (var profile in configuration.Profiles)
         {

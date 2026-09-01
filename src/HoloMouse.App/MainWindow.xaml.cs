@@ -16,6 +16,12 @@ namespace HoloMouse.App;
 
 public partial class MainWindow : Window, IDisposable
 {
+    private static readonly DisplayModeOption[] DisplayModeOptions =
+    [
+        new(CursorDisplayMode.Replacement, "Custom pointer overlay"),
+        new(CursorDisplayMode.HaloAssist, "Halo Assist (recommended)")
+    ];
+
     private readonly ConfigurationStore _store = new();
     private readonly CursorImportService _importService;
     private readonly OverlayController _overlay;
@@ -48,10 +54,10 @@ public partial class MainWindow : Window, IDisposable
     private void InitializeControls()
     {
         _loadingControls = true;
-        ProfileModeCombo.ItemsSource = Enum.GetValues<CursorDisplayMode>();
+        ProfileModeCombo.ItemsSource = DisplayModeOptions;
         ThemeShapeCombo.ItemsSource = Enum.GetValues<CursorShape>();
-        PreviewModeCombo.ItemsSource = Enum.GetValues<CursorDisplayMode>();
-        PreviewModeCombo.SelectedItem = CursorDisplayMode.Replacement;
+        PreviewModeCombo.ItemsSource = DisplayModeOptions;
+        PreviewModeCombo.SelectedItem = DisplayModeOptions[0];
         RefreshCollections();
         ProfilesList.SelectedIndex = _configuration.Profiles.Count > 0 ? 0 : -1;
         ThemesList.SelectedIndex = _configuration.Themes.Count > 0 ? 0 : -1;
@@ -207,13 +213,16 @@ public partial class MainWindow : Window, IDisposable
         ProfileEditor.IsEnabled = profile is not null;
         ProfileNameBox.Text = profile?.Name ?? string.Empty;
         ProfileEnabledCheck.IsChecked = profile?.Enabled ?? false;
-        ProfileModeCombo.SelectedItem = profile?.DisplayMode;
+        ProfileModeCombo.SelectedItem = profile is null
+            ? null
+            : DisplayModeOptions.First(x => x.Mode == profile.DisplayMode);
         ProfileThemeCombo.SelectedItem = profile is null
             ? null
             : _configuration.Themes.FirstOrDefault(x => x.Id == profile.ThemeId);
         TargetsList.ItemsSource = null;
         TargetsList.ItemsSource = profile?.Targets;
         _loadingControls = false;
+        UpdateDisplayModeHelp();
     }
 
     private void ProfileControl_Changed(object sender, RoutedEventArgs e)
@@ -223,6 +232,7 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
         ApplyProfileControls(profile);
+        UpdateDisplayModeHelp();
         SaveConfiguration("Profile saved");
         ProfilesList.Items.Refresh();
     }
@@ -231,9 +241,9 @@ public partial class MainWindow : Window, IDisposable
     {
         profile.Name = string.IsNullOrWhiteSpace(ProfileNameBox.Text) ? "Unnamed profile" : ProfileNameBox.Text.Trim();
         profile.Enabled = ProfileEnabledCheck.IsChecked == true;
-        if (ProfileModeCombo.SelectedItem is CursorDisplayMode mode)
+        if (ProfileModeCombo.SelectedItem is DisplayModeOption option)
         {
-            profile.DisplayMode = mode;
+            profile.DisplayMode = option.Mode;
         }
         if (ProfileThemeCombo.SelectedItem is CursorTheme theme)
         {
@@ -366,7 +376,7 @@ public partial class MainWindow : Window, IDisposable
         OutlineSlider.IsEnabled = OutlineEnabledCheck.IsChecked == true;
         UpdateOutlineWidthLabel();
         GlowColorBox.Text = theme?.GlowColor ?? "#FF00E5FF";
-        UpdateColorButtonPreviews();
+        UpdateColorSwatches();
         GlowRadiusSlider.Value = theme?.GlowRadius ?? 10;
         GlowIntensitySlider.Value = theme?.GlowIntensity ?? 0.8;
         HueCycleCheck.IsChecked = theme?.HueCycleEnabled ?? false;
@@ -478,33 +488,38 @@ public partial class MainWindow : Window, IDisposable
     private void SetColor(string target, string color)
     {
         GetColorBox(target).Text = color;
-        UpdateColorButtonPreviews();
+        UpdateColorSwatches();
         ThemeControl_Changed(this, new RoutedEventArgs());
     }
 
-    private void UpdateColorButtonPreviews()
+    private void UpdateColorSwatches()
     {
-        UpdateColorButtonPreview(FillColorButton, FillColorBox.Text);
-        UpdateColorButtonPreview(OutlineColorButton, OutlineColorBox.Text);
-        UpdateColorButtonPreview(GlowColorButton, GlowColorBox.Text);
+        UpdateColorSwatch(FillColorSwatch, FillColorBox.Text);
+        UpdateColorSwatch(OutlineColorSwatch, OutlineColorBox.Text);
+        UpdateColorSwatch(GlowColorSwatch, GlowColorBox.Text);
     }
 
-    private static void UpdateColorButtonPreview(System.Windows.Controls.Button button, string color)
+    private static void UpdateColorSwatch(Border swatch, string color)
     {
         try
         {
             var value = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color)!;
-            button.Background = new System.Windows.Media.SolidColorBrush(value);
-            var luminance = (0.2126 * value.R + 0.7152 * value.G + 0.0722 * value.B) / 255;
-            button.Foreground = luminance > 0.58
-                ? System.Windows.Media.Brushes.Black
-                : System.Windows.Media.Brushes.White;
+            swatch.Background = new System.Windows.Media.SolidColorBrush(value);
+            swatch.ToolTip = color;
         }
         catch (Exception ex) when (ex is FormatException or NotSupportedException)
         {
-            button.ClearValue(BackgroundProperty);
-            button.ClearValue(ForegroundProperty);
+            swatch.Background = System.Windows.Media.Brushes.Transparent;
+            swatch.ToolTip = "Invalid color";
         }
+    }
+
+    private void UpdateDisplayModeHelp()
+    {
+        ProfileModeHelpText.Text = ProfileModeCombo.SelectedItem is DisplayModeOption
+            { Mode: CursorDisplayMode.Replacement }
+            ? "League's original cursor may remain visible."
+            : "Recommended for League: adds a contrast ring to its cursor.";
     }
 
     private System.Windows.Controls.TextBox GetColorBox(string target) => target switch
@@ -566,9 +581,9 @@ public partial class MainWindow : Window, IDisposable
 
     private void PreviewModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (PreviewModeCombo.SelectedItem is CursorDisplayMode mode)
+        if (PreviewModeCombo.SelectedItem is DisplayModeOption option)
         {
-            DesignerPreview.DisplayMode = mode;
+            DesignerPreview.DisplayMode = option.Mode;
         }
     }
 
@@ -734,4 +749,6 @@ public partial class MainWindow : Window, IDisposable
     {
         public nint Handle { get; } = handle;
     }
+
+    private sealed record DisplayModeOption(CursorDisplayMode Mode, string Label);
 }

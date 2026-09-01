@@ -32,14 +32,14 @@ jobs:
         run: dotnet publish src/HoloMouse.App/HoloMouse.App.csproj -c Release -r win-x64 --self-contained true --no-restore -o artifacts/publish
       - name: Generate SPDX SBOM
         shell: pwsh
-        run: ./build/Generate-Sbom.ps1 -PublishDirectory artifacts/publish -OutputPath artifacts/publish/HoloMouse.spdx.json -Version 0.2.0-alpha.1
+        run: ./build/Generate-Sbom.ps1 -PublishDirectory artifacts/publish -OutputPath artifacts/publish/HoloMouse.spdx.json -Version 0.2.0-alpha.2
       - name: Build MSI
         run: dotnet build installer/HoloMouse.Installer.wixproj -c Release -p:PublishDir="${{ github.workspace }}\artifacts\publish" -p:ProductVersion=0.2.0
       - name: Create portable ZIP and checksums
         shell: pwsh
         run: |
-          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/HoloMouse-0.2.0-alpha.1-win-x64.zip
-          Get-ChildItem artifacts/installer -Filter *.msi | Select-Object -First 1 | Copy-Item -Destination artifacts/HoloMouse-0.2.0-alpha.1-win-x64.msi
+          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/HoloMouse-0.2.0-alpha.2-win-x64.zip
+          Get-ChildItem artifacts/installer -Filter *.msi | Select-Object -First 1 | Copy-Item -Destination artifacts/HoloMouse-0.2.0-alpha.2-win-x64.msi
           ./build/Generate-Checksums.ps1 -ArtifactsDirectory artifacts -OutputPath artifacts/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:

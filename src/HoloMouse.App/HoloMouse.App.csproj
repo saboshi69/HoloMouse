@@ -14,7 +14,7 @@
     <RootNamespace>HoloMouse.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon />
-    <Version>0.2.0-alpha.1</Version>
+    <Version>0.2.0-alpha.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\HoloMouse.Core\HoloMouse.Core.csproj" />

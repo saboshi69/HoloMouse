@@ -67,13 +67,32 @@ public sealed class ConfigurationStoreTests : IDisposable
         var migrated = store.Load();
 
         Assert.Equal(AppConfiguration.CurrentSchemaVersion, migrated.SchemaVersion);
-        Assert.Equal(14, migrated.Themes.Count);
+        Assert.Equal(16, migrated.Themes.Count);
         Assert.All(migrated.Themes.Take(4), theme =>
         {
             Assert.Equal(0, theme.TrailLength);
             Assert.Equal(0, theme.TrailDurationMs);
         });
         Assert.True(File.Exists(store.BackupPath));
+    }
+
+    [Fact]
+    public void VersionTwoConfigurationAddsGlowOnlyPresets()
+    {
+        Directory.CreateDirectory(_root);
+        var store = new ConfigurationStore(_root);
+        var versionTwo = BuiltInConfiguration.Create();
+        versionTwo.SchemaVersion = 2;
+        versionTwo.Themes = versionTwo.Themes.Take(14).ToList();
+        File.WriteAllText(store.ConfigurationPath,
+            JsonSerializer.Serialize(versionTwo, ConfigurationStore.CreateJsonOptions()));
+
+        var migrated = store.Load();
+
+        Assert.Equal(AppConfiguration.CurrentSchemaVersion, migrated.SchemaVersion);
+        Assert.Equal(16, migrated.Themes.Count);
+        Assert.Contains(migrated.Themes, theme => theme.Name == "Aurora Glow Circle" && theme.OutlineWidth == 0);
+        Assert.Contains(migrated.Themes, theme => theme.Name == "Spectral Glow Arrow" && theme.OutlineWidth == 0);
     }
 
     public void Dispose()
