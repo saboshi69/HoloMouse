@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - name: Restore
+        run: dotnet restore HoloMouse.sln --runtime win-x64
+      - name: Dependency vulnerability scan
+        run: dotnet list HoloMouse.sln package --vulnerable --include-transitive --no-restore
+      - name: Build
+        run: dotnet build HoloMouse.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test tests/HoloMouse.Core.Tests/HoloMouse.Core.Tests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+      - name: Publish portable application
+        run: dotnet publish src/HoloMouse.App/HoloMouse.App.csproj -c Release -r win-x64 --self-contained true --no-restore -o artifacts/publish
+      - name: Generate SPDX SBOM
+        shell: pwsh
+        run: ./build/Generate-Sbom.ps1 -PublishDirectory artifacts/publish -OutputPath artifacts/publish/HoloMouse.spdx.json -Version 0.1.0-alpha.1
+      - name: Build MSI
+        run: dotnet build installer/HoloMouse.Installer.wixproj -c Release -p:PublishDir="${{ github.workspace }}\artifacts\publish" -p:ProductVersion=0.1.0
+      - name: Create portable ZIP and checksums
+        shell: pwsh
+        run: |
+          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/HoloMouse-0.1.0-alpha.1-win-x64.zip
+          Get-ChildItem artifacts/installer -Filter *.msi | Select-Object -First 1 | Copy-Item -Destination artifacts/HoloMouse-0.1.0-alpha.1-win-x64.msi
+          ./build/Generate-Checksums.ps1 -ArtifactsDirectory artifacts -OutputPath artifacts/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HoloMouse-unsigned-${{ github.sha }}
+          path: |
+            artifacts/*.zip
+            artifacts/*.msi
+            artifacts/SHA256SUMS.txt
+            artifacts/publish/HoloMouse.spdx.json
+            TestResults/**
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/dependency-review-action@v5
+
+  codeql:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build HoloMouse.sln -c Release
+      - uses: github/codeql-action/analyze@v4

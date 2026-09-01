@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HoloMouse.Core", "src\HoloMouse.Core\HoloMouse.Core.csproj", "{8E292DF9-EACB-43D5-8CF8-33585A6EB2E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HoloMouse.App", "src\HoloMouse.App\HoloMouse.App.csproj", "{AEE1BC71-D6C6-462B-BB5D-23840D399F79}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HoloMouse.Core.Tests", "tests\HoloMouse.Core.Tests\HoloMouse.Core.Tests.csproj", "{C3BD1D8A-FEA5-4A5A-BDC2-18C69D987451}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8E292DF9-EACB-43D5-8CF8-33585A6EB2E7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8E292DF9-EACB-43D5-8CF8-33585A6EB2E7}.Debug|x64.Build.0 = Debug|Any CPU
+		{8E292DF9-EACB-43D5-8CF8-33585A6EB2E7}.Release|x64.ActiveCfg = Release|Any CPU
+		{8E292DF9-EACB-43D5-8CF8-33585A6EB2E7}.Release|x64.Build.0 = Release|Any CPU
+		{AEE1BC71-D6C6-462B-BB5D-23840D399F79}.Debug|x64.ActiveCfg = Debug|x64
+		{AEE1BC71-D6C6-462B-BB5D-23840D399F79}.Debug|x64.Build.0 = Debug|x64
+		{AEE1BC71-D6C6-462B-BB5D-23840D399F79}.Release|x64.ActiveCfg = Release|x64
+		{AEE1BC71-D6C6-462B-BB5D-23840D399F79}.Release|x64.Build.0 = Release|x64
+		{C3BD1D8A-FEA5-4A5A-BDC2-18C69D987451}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C3BD1D8A-FEA5-4A5A-BDC2-18C69D987451}.Debug|x64.Build.0 = Debug|Any CPU
+		{C3BD1D8A-FEA5-4A5A-BDC2-18C69D987451}.Release|x64.ActiveCfg = Release|Any CPU
+		{C3BD1D8A-FEA5-4A5A-BDC2-18C69D987451}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

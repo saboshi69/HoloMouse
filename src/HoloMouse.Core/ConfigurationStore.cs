@@ -1,0 +1,136 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace HoloMouse.Core;
+
+public sealed class ConfigurationStore
+{
+    private readonly object _gate = new();
+    private readonly JsonSerializerOptions _jsonOptions = CreateJsonOptions();
+
+    public ConfigurationStore(string? rootDirectory = null)
+    {
+        RootDirectory = rootDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "HoloMouse");
+        ConfigurationPath = Path.Combine(RootDirectory, "config.json");
+        BackupPath = Path.Combine(RootDirectory, "config.bak.json");
+        AssetsDirectory = Path.Combine(RootDirectory, "Assets");
+    }
+
+    public string RootDirectory { get; }
+    public string ConfigurationPath { get; }
+    public string BackupPath { get; }
+    public string AssetsDirectory { get; }
+    public bool RecoveredFromBackup { get; private set; }
+
+    public AppConfiguration Load()
+    {
+        lock (_gate)
+        {
+            Directory.CreateDirectory(RootDirectory);
+            Directory.CreateDirectory(AssetsDirectory);
+            RecoveredFromBackup = false;
+
+            if (!File.Exists(ConfigurationPath))
+            {
+                var created = BuiltInConfiguration.Create();
+                Save(created);
+                return created;
+            }
+
+            try
+            {
+                return Normalize(Deserialize(ConfigurationPath));
+            }
+            catch (Exception) when (File.Exists(BackupPath))
+            {
+                var recovered = Normalize(Deserialize(BackupPath));
+                RecoveredFromBackup = true;
+                return recovered;
+            }
+        }
+    }
+
+    public void Save(AppConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        lock (_gate)
+        {
+            Directory.CreateDirectory(RootDirectory);
+            Directory.CreateDirectory(AssetsDirectory);
+            configuration.SchemaVersion = AppConfiguration.CurrentSchemaVersion;
+            foreach (var theme in configuration.Themes)
+            {
+                theme.Clamp();
+            }
+
+            var tempPath = ConfigurationPath + ".tmp";
+            var json = JsonSerializer.Serialize(configuration, _jsonOptions);
+            File.WriteAllText(tempPath, json);
+
+            if (File.Exists(ConfigurationPath))
+            {
+                File.Copy(ConfigurationPath, BackupPath, overwrite: true);
+                File.Move(tempPath, ConfigurationPath, overwrite: true);
+            }
+            else
+            {
+                File.Move(tempPath, ConfigurationPath);
+                File.Copy(ConfigurationPath, BackupPath, overwrite: true);
+            }
+        }
+    }
+
+    public AppConfiguration Clone(AppConfiguration configuration)
+    {
+        var json = JsonSerializer.Serialize(configuration, _jsonOptions);
+        return JsonSerializer.Deserialize<AppConfiguration>(json, _jsonOptions)
+               ?? throw new InvalidDataException("Could not clone HoloMouse configuration.");
+    }
+
+    private AppConfiguration Deserialize(string path)
+    {
+        var json = File.ReadAllText(path);
+        return JsonSerializer.Deserialize<AppConfiguration>(json, _jsonOptions)
+               ?? throw new InvalidDataException("The HoloMouse configuration is empty.");
+    }
+
+    private static AppConfiguration Normalize(AppConfiguration configuration)
+    {
+        if (configuration.SchemaVersion > AppConfiguration.CurrentSchemaVersion)
+        {
+            throw new InvalidDataException(
+                $"Configuration schema {configuration.SchemaVersion} is newer than this app supports.");
+        }
+
+        configuration.Settings ??= new AppSettings();
+        configuration.Profiles ??= [];
+        configuration.Themes ??= [];
+        if (configuration.Themes.Count == 0)
+        {
+            configuration.Themes.AddRange(BuiltInConfiguration.Create().Themes);
+        }
+
+        var themeIds = configuration.Themes.Select(x => x.Id).ToHashSet();
+        foreach (var profile in configuration.Profiles)
+        {
+            profile.Targets ??= [];
+            if (!themeIds.Contains(profile.ThemeId))
+            {
+                profile.ThemeId = configuration.Themes[0].Id;
+            }
+        }
+
+        return configuration;
+    }
+
+    public static JsonSerializerOptions CreateJsonOptions() => new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+    };
+}

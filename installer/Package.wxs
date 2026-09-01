@@ -1,0 +1,32 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(var.ProductName)"
+           Manufacturer="HoloMouse contributors"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="A4C80BC0-1B3B-4853-B95F-506486B2DDE4"
+           Language="1033"
+           Scope="perUser">
+    <SummaryInformation Description="Passive high-contrast cursor overlay" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of HoloMouse is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="PerUserProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="HoloMouse" />
+      </Directory>
+    </StandardDirectory>
+
+    <Component Id="ApplicationFiles" Directory="INSTALLFOLDER" Guid="6B60F48B-A76E-4EC0-9CFB-08DF253D3902">
+      <File Id="HoloMouseExecutable" Source="$(var.PublishDir)\HoloMouse.exe" KeyPath="no" />
+      <File Id="HoloMouseSbom" Source="$(var.PublishDir)\HoloMouse.spdx.json" KeyPath="no" />
+      <Shortcut Id="StartMenuShortcut"
+                Directory="ProgramMenuFolder"
+                Name="HoloMouse"
+                Description="High-contrast cursor overlay"
+                Target="[#HoloMouseExecutable]"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RemoveProgramsFolderIfEmpty" Directory="PerUserProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\HoloMouse" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>
