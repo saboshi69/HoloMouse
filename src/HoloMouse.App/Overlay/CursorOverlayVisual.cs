@@ -189,6 +189,7 @@ internal static class CursorDrawing
     {
         var left = cursor.X - hotspotX * size;
         var top = cursor.Y - hotspotY * size;
+        var center = new System.Windows.Point(left + size * 0.5, top + size * 0.5);
         var isGlowPass = ReferenceEquals(fill, Brushes.Transparent) && outline is not null;
         var stroke = isGlowPass ? outline! : CreatePrimaryPen(fill, size);
         var edge = isGlowPass ? null : CreateEdgePen(outline, stroke);
@@ -198,20 +199,20 @@ internal static class CursorDrawing
                 dc.DrawGeometry(fill, outline, CreateArrowGeometry(left, top, size));
                 break;
             case CursorShape.Dot:
-                dc.DrawEllipse(fill, outline, cursor, size * 0.24, size * 0.24);
+                dc.DrawEllipse(fill, outline, center, size * 0.24, size * 0.24);
                 break;
             case CursorShape.Crosshair:
                 var radius = size * 0.42;
                 var gap = size * 0.12;
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X - radius, cursor.Y),
-                    new System.Windows.Point(cursor.X - gap, cursor.Y));
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X + gap, cursor.Y),
-                    new System.Windows.Point(cursor.X + radius, cursor.Y));
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X, cursor.Y - radius),
-                    new System.Windows.Point(cursor.X, cursor.Y - gap));
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X, cursor.Y + gap),
-                    new System.Windows.Point(cursor.X, cursor.Y + radius));
-                dc.DrawEllipse(fill, outline, cursor, size * 0.07, size * 0.07);
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X - radius, center.Y),
+                    new System.Windows.Point(center.X - gap, center.Y));
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X + gap, center.Y),
+                    new System.Windows.Point(center.X + radius, center.Y));
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X, center.Y - radius),
+                    new System.Windows.Point(center.X, center.Y - gap));
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X, center.Y + gap),
+                    new System.Windows.Point(center.X, center.Y + radius));
+                dc.DrawEllipse(fill, outline, center, size * 0.07, size * 0.07);
                 break;
             case CursorShape.Diamond:
                 dc.DrawGeometry(fill, outline, CreatePolygonGeometry(left, top, size, 4, Math.PI / 4));
@@ -219,20 +220,20 @@ internal static class CursorDrawing
             case CursorShape.Chevron:
                 var chevronRadius = size * 0.36;
                 DrawLine(dc, edge, stroke,
-                    new System.Windows.Point(cursor.X - chevronRadius, cursor.Y - chevronRadius * 0.62),
-                    new System.Windows.Point(cursor.X, cursor.Y + chevronRadius * 0.48));
+                    new System.Windows.Point(center.X - chevronRadius, center.Y - chevronRadius * 0.62),
+                    new System.Windows.Point(center.X, center.Y + chevronRadius * 0.48));
                 DrawLine(dc, edge, stroke,
-                    new System.Windows.Point(cursor.X, cursor.Y + chevronRadius * 0.48),
-                    new System.Windows.Point(cursor.X + chevronRadius, cursor.Y - chevronRadius * 0.62));
+                    new System.Windows.Point(center.X, center.Y + chevronRadius * 0.48),
+                    new System.Windows.Point(center.X + chevronRadius, center.Y - chevronRadius * 0.62));
                 break;
             case CursorShape.Brackets:
-                DrawBrackets(dc, cursor, size, edge, stroke);
+                DrawBrackets(dc, center, size, edge, stroke);
                 break;
             case CursorShape.Bullseye:
                 var bullseyeRadius = size * 0.39;
-                DrawEllipse(dc, edge, stroke, cursor, bullseyeRadius);
-                DrawEllipse(dc, edge, stroke, cursor, bullseyeRadius * 0.48);
-                dc.DrawEllipse(fill, outline, cursor, size * 0.055, size * 0.055);
+                DrawEllipse(dc, edge, stroke, center, bullseyeRadius);
+                DrawEllipse(dc, edge, stroke, center, bullseyeRadius * 0.48);
+                dc.DrawEllipse(fill, outline, center, size * 0.055, size * 0.055);
                 break;
             case CursorShape.Triangle:
                 dc.DrawGeometry(fill, outline, CreatePolygonGeometry(left, top, size, 3, -Math.PI / 2));
@@ -245,31 +246,31 @@ internal static class CursorDrawing
                 break;
             case CursorShape.Orbit:
                 var orbitRadius = size * 0.31;
-                DrawEllipse(dc, edge, stroke, cursor, orbitRadius);
+                DrawEllipse(dc, edge, stroke, center, orbitRadius);
                 for (var orbit = 0; orbit < 3; orbit++)
                 {
                     var angle = orbit * Math.PI * 2 / 3 - Math.PI / 2;
                     var satellite = new System.Windows.Point(
-                        cursor.X + Math.Cos(angle) * orbitRadius,
-                        cursor.Y + Math.Sin(angle) * orbitRadius);
+                        center.X + Math.Cos(angle) * orbitRadius,
+                        center.Y + Math.Sin(angle) * orbitRadius);
                     dc.DrawEllipse(fill, outline, satellite, size * 0.075, size * 0.075);
                 }
-                dc.DrawEllipse(fill, outline, cursor, size * 0.055, size * 0.055);
+                dc.DrawEllipse(fill, outline, center, size * 0.055, size * 0.055);
                 break;
             case CursorShape.Beacon:
                 dc.DrawGeometry(fill, outline, CreateBeaconGeometry(left, top, size));
                 break;
             case CursorShape.SplitRing:
-                DrawSplitRing(dc, cursor, size, edge, stroke);
+                DrawSplitRing(dc, center, size, edge, stroke);
                 break;
             default:
                 var ringRadius = size * 0.40;
-                DrawEllipse(dc, edge, stroke, cursor, ringRadius);
+                DrawEllipse(dc, edge, stroke, center, ringRadius);
                 var tick = size * 0.10;
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X - ringRadius - tick, cursor.Y),
-                    new System.Windows.Point(cursor.X - ringRadius + tick, cursor.Y));
-                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X + ringRadius - tick, cursor.Y),
-                    new System.Windows.Point(cursor.X + ringRadius + tick, cursor.Y));
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X - ringRadius - tick, center.Y),
+                    new System.Windows.Point(center.X - ringRadius + tick, center.Y));
+                DrawLine(dc, edge, stroke, new System.Windows.Point(center.X + ringRadius - tick, center.Y),
+                    new System.Windows.Point(center.X + ringRadius + tick, center.Y));
                 break;
         }
     }
