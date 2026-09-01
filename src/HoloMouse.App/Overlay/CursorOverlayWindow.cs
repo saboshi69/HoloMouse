@@ -19,12 +19,14 @@ internal sealed class CursorOverlayWindow : Window
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly List<TrailSample> _trail = [];
     private nint _handle;
-    private int _tick;
     private CursorProfile? _profile;
     private CursorTheme? _theme;
     private string? _reportedProfile;
     private NativeMethods.Point _cursor;
     private bool _cursorValid;
+    private TimeSpan? _lastForegroundCheck;
+    private TimeSpan _lastMovement;
+    private TimeSpan _lastRender;
 
     public CursorOverlayWindow(Func<OverlaySnapshot> snapshotProvider, Action<string?> activeProfileChanged)
     {
@@ -46,7 +48,7 @@ internal sealed class CursorOverlayWindow : Window
         SourceInitialized += OnSourceInitialized;
         _timer = new DispatcherTimer(DispatcherPriority.Send)
         {
-            Interval = TimeSpan.FromMilliseconds(4)
+            Interval = TimeSpan.FromMilliseconds(25)
         };
         _timer.Tick += OnTick;
         _timer.Start();
@@ -79,15 +81,17 @@ internal sealed class CursorOverlayWindow : Window
 
     private void OnTick(object? sender, EventArgs e)
     {
-        _tick++;
+        var now = _clock.Elapsed;
         var snapshot = _snapshotProvider();
-        if (_tick % 25 == 1)
+        if (_lastForegroundCheck is null || now - _lastForegroundCheck >= TimeSpan.FromMilliseconds(100))
         {
             RefreshProfile(snapshot);
+            _lastForegroundCheck = now;
         }
 
         if (snapshot.Paused || snapshot.SessionLocked || _profile is null || _theme is null)
         {
+            SetTimerInterval(snapshot.Paused || snapshot.SessionLocked ? 100 : 25);
             HideOverlay();
             return;
         }
@@ -108,12 +112,30 @@ internal sealed class CursorOverlayWindow : Window
             return;
         }
 
+        var moved = !_cursorValid || cursor.X != _cursor.X || cursor.Y != _cursor.Y;
         _cursor = cursor;
         _cursorValid = true;
+        if (moved)
+        {
+            _lastMovement = now;
+        }
         UpdateTrail();
-        if (_tick % 4 == 0)
+        var animated = _theme.HueCycleEnabled || _theme.PulseEnabled || _trail.Count > 0;
+        var frameDue = now - _lastRender >= TimeSpan.FromMilliseconds(16);
+        if (frameDue && (moved || animated || !IsVisible))
         {
             RenderFrame();
+            _lastRender = now;
+        }
+        SetTimerInterval(now - _lastMovement < TimeSpan.FromMilliseconds(250) ? 4 : 16);
+    }
+
+    private void SetTimerInterval(double milliseconds)
+    {
+        var interval = TimeSpan.FromMilliseconds(milliseconds);
+        if (_timer.Interval != interval)
+        {
+            _timer.Interval = interval;
         }
     }
 

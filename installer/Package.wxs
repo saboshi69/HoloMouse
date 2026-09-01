@@ -16,8 +16,7 @@
     </StandardDirectory>
 
     <Component Id="ApplicationFiles" Directory="INSTALLFOLDER" Guid="6B60F48B-A76E-4EC0-9CFB-08DF253D3902">
-      <File Id="HoloMouseExecutable" Source="$(var.PublishDir)\HoloMouse.exe" KeyPath="no" />
-      <File Id="HoloMouseSbom" Source="$(var.PublishDir)\HoloMouse.spdx.json" KeyPath="no" />
+      <?include $(var.GeneratedFiles) ?>
       <Shortcut Id="StartMenuShortcut"
                 Directory="ProgramMenuFolder"
                 Name="HoloMouse"

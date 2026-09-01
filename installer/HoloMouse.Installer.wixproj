@@ -1,13 +1,17 @@
-<Project Sdk="WixToolset.Sdk/5.0.2">
+<Project Sdk="WixToolset.Sdk/5.0.2" InitialTargets="GenerateInstallerFiles">
   <PropertyGroup>
     <OutputType>Package</OutputType>
     <Platform>x64</Platform>
     <ProductVersion Condition="'$(ProductVersion)' == ''">0.1.0</ProductVersion>
     <ProductName Condition="'$(ProductName)' == ''">HoloMouse 0.1.0-alpha.1 (Unsigned Development Build)</ProductName>
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish</PublishDir>
-    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);ProductName=$(ProductName)</DefineConstants>
+    <GeneratedFiles>$(MSBuildThisFileDirectory)GeneratedFiles.wxi</GeneratedFiles>
+    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);ProductName=$(ProductName);GeneratedFiles=$(GeneratedFiles)</DefineConstants>
     <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\installer\</OutputPath>
     <!-- Scope is unconditionally per-user, so ICE91's hypothetical per-machine case cannot occur. -->
     <SuppressIces>ICE91</SuppressIces>
   </PropertyGroup>
+  <Target Name="GenerateInstallerFiles">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\build\Generate-WixFiles.ps1&quot; -PublishDirectory &quot;$(PublishDir)&quot; -OutputPath &quot;$(GeneratedFiles)&quot;" />
+  </Target>
 </Project>

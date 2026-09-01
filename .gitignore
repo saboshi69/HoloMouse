@@ -17,3 +17,4 @@ coverage/
 *.cer
 *.key
 SBOM/
+installer/GeneratedFiles.wxi
