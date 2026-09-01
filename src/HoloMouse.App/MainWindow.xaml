@@ -158,10 +158,23 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <StackPanel Margin="0,0,0,18">
-                        <TextBlock Text="Cursor designer" FontSize="28" FontWeight="SemiBold" />
-                        <TextBlock Text="Tune contrast, hotspot, neon edge, color cycling, and trail behavior." Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0" />
-                    </StackPanel>
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Cursor designer" FontSize="28" FontWeight="SemiBold" />
+                            <TextBlock Text="Tune contrast, hotspot, neon edge, color cycling, and trail behavior."
+                                       Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0" />
+                        </StackPanel>
+                        <ToggleButton x:Name="LiveMousePreviewToggle" Grid.Column="1"
+                                      Style="{StaticResource LivePreviewToggleStyle}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20,1,0,0"
+                                      Click="LiveMousePreviewToggle_Click"
+                                      AutomationProperties.Name="Preview changes on the live mouse"
+                                      ToolTip="When off, the live mouse uses the latest saved design." />
+                    </Grid>
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="230" />

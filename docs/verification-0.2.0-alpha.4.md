@@ -34,8 +34,8 @@ Manual League/Vanguard, installer install/uninstall, mixed-DPI, multi-monitor, 1
 
 - `HoloMouse-0.2.0-alpha.4-win-x64.msi`
 
-  SHA-256: `6477881f867255f7f313c0eff9b2c8e05b85d6e761a71f53581f3a623d94a5fc`
+  SHA-256: `e9de22ef69c12937f9ad0029b2c8b70da796694eadde038a98e3bf3be0dc7ecd`
 
 - `HoloMouse-0.2.0-alpha.4-win-x64.zip`
 
-  SHA-256: `82c6601c7f30451fc0092d1de00e1b9fc8cdc2e2e0b9715016895cb80e4526f1`
+  SHA-256: `21f7bb688821a26997da3eb19193d6f26c82072eec4a58abe920c44aac4da2c8`

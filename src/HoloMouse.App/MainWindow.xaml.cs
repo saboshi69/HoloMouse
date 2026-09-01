@@ -26,6 +26,7 @@ public partial class MainWindow : Window, IDisposable
     private readonly CursorImportService _importService;
     private readonly OverlayController _overlay;
     private AppConfiguration _configuration;
+    private AppConfiguration _savedConfiguration;
     private HotkeyManager? _hotkey;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
     private System.Drawing.Icon? _trayIconImage;
@@ -37,9 +38,10 @@ public partial class MainWindow : Window, IDisposable
     public MainWindow()
     {
         _configuration = _store.Load();
+        _savedConfiguration = _store.Clone(_configuration);
         _importService = new CursorImportService(_store);
         InitializeComponent();
-        _overlay = new OverlayController(_store.Clone(_configuration));
+        _overlay = new OverlayController(_store.Clone(_savedConfiguration));
         _overlay.ActiveProfileChanged += Overlay_ActiveProfileChanged;
         SourceInitialized += MainWindow_SourceInitialized;
         Closing += MainWindow_Closing;
@@ -413,8 +415,29 @@ public partial class MainWindow : Window, IDisposable
         DesignerPreview.Theme = null;
         DesignerPreview.Theme = theme;
         ThemesList.Items.Refresh();
-        _overlay.UpdateConfiguration(_store.Clone(_configuration));
-        SaveStatusText.Text = "Design preview updated; save the design to keep changes.";
+        if (LiveMousePreviewToggle.IsChecked == true)
+        {
+            _overlay.UpdateConfiguration(_store.Clone(_configuration));
+            SaveStatusText.Text = "Previewing design changes on the live mouse; save the design to keep them.";
+        }
+        else
+        {
+            SaveStatusText.Text = "Design changed; save it to update the live mouse.";
+        }
+    }
+
+    private void LiveMousePreviewToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (LiveMousePreviewToggle.IsChecked == true)
+        {
+            _overlay.UpdateConfiguration(_store.Clone(_configuration));
+            SaveStatusText.Text = "Live mouse preview is on; unsaved design changes will appear immediately.";
+        }
+        else
+        {
+            _overlay.UpdateConfiguration(_store.Clone(_savedConfiguration));
+            SaveStatusText.Text = "Live mouse preview is off; restored the latest saved design.";
+        }
     }
 
     private void HotspotSlider_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -748,7 +771,8 @@ public partial class MainWindow : Window, IDisposable
         try
         {
             _store.Save(_configuration);
-            _overlay.UpdateConfiguration(_store.Clone(_configuration));
+            _savedConfiguration = _store.Clone(_configuration);
+            _overlay.UpdateConfiguration(_store.Clone(_savedConfiguration));
             SaveStatusText.Text = status;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
