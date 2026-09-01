@@ -136,8 +136,8 @@ internal static class CursorDrawing
         }
 
         var shape = mode == CursorDisplayMode.HaloAssist ? CursorShape.Ring : theme.Shape;
-        var hotspotX = mode == CursorDisplayMode.HaloAssist ? 0.5 : theme.HotspotX;
-        var hotspotY = mode == CursorDisplayMode.HaloAssist ? 0.5 : theme.HotspotY;
+        var hotspotX = theme.HotspotX;
+        var hotspotY = theme.HotspotY;
         DrawGlow(dc, shape, cursor, size, hotspotX, hotspotY, theme, glowColor);
 
         var fillColor = ToColor(ThemeMath.ParseColor(theme.FillColor, new Rgba(255, 255, 255, 255)));

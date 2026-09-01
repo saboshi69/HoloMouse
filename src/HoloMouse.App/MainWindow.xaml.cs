@@ -413,6 +413,22 @@ public partial class MainWindow : Window, IDisposable
         DesignerPreview.Theme = null;
         DesignerPreview.Theme = theme;
         ThemesList.Items.Refresh();
+        _overlay.UpdateConfiguration(_store.Clone(_configuration));
+        SaveStatusText.Text = "Design preview updated; save the design to keep changes.";
+    }
+
+    private void HotspotSlider_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(sender, HotspotXSlider))
+        {
+            HotspotXSlider.Value = 0.5;
+        }
+        else if (ReferenceEquals(sender, HotspotYSlider))
+        {
+            HotspotYSlider.Value = 0.5;
+        }
+
+        e.Handled = true;
     }
 
     private void ApplyThemeControls(CursorTheme theme)

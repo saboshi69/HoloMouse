@@ -28,12 +28,15 @@ public sealed class CursorDrawingTests
     }
 
     [Fact]
-    public void HaloAssistKeepsShapeCenteredRegardlessOfThemeHotspot()
+    public void HaloAssistRingMovesWithThemeHotspot()
     {
         var centered = DrawBounds(CursorShape.Ring, 0.5, 0.5, CursorDisplayMode.HaloAssist);
-        var customHotspot = DrawBounds(CursorShape.Ring, 0, 1, CursorDisplayMode.HaloAssist);
+        var shifted = DrawBounds(CursorShape.Ring, 0.25, 0.75, CursorDisplayMode.HaloAssist);
 
-        Assert.Equal(centered, customHotspot);
+        Assert.Equal(centered.X + 25, shifted.X, 3);
+        Assert.Equal(centered.Y - 25, shifted.Y, 3);
+        Assert.Equal(centered.Width, shifted.Width, 3);
+        Assert.Equal(centered.Height, shifted.Height, 3);
     }
 
     private static Rect DrawBounds(
