@@ -3,7 +3,7 @@
     <OutputType>Package</OutputType>
     <Platform>x64</Platform>
     <ProductVersion Condition="'$(ProductVersion)' == ''">0.2.0</ProductVersion>
-    <ProductName Condition="'$(ProductName)' == ''">HoloMouse 0.2.0-alpha.3 (Unsigned Development Build)</ProductName>
+    <ProductName Condition="'$(ProductName)' == ''">HoloMouse 0.2.0-alpha.4 (Unsigned Development Build)</ProductName>
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish</PublishDir>
     <GeneratedFiles>$(MSBuildThisFileDirectory)GeneratedFiles.wxi</GeneratedFiles>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);ProductName=$(ProductName);GeneratedFiles=$(GeneratedFiles)</DefineConstants>

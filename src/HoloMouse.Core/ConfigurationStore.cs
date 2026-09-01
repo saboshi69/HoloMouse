@@ -163,6 +163,43 @@ public sealed class ConfigurationStore
             configuration.SchemaVersion = 4;
         }
 
+        if (configuration.SchemaVersion < 5)
+        {
+            var aurora = configuration.Themes.FirstOrDefault(IsHoloMouseAurora);
+            if (aurora is null)
+            {
+                aurora = BuiltInConfiguration.Create().Themes.Single(IsHoloMouseAurora);
+                configuration.Themes.Add(aurora);
+            }
+            else if (IsPreviousAuroraDefault(aurora))
+            {
+                aurora.FillColor = "#FFFFFFFF";
+                aurora.GlowColor = "#FFFF0000";
+                aurora.GlowRadius = 24.47768395657422;
+            }
+
+            var focus = configuration.Themes.FirstOrDefault(theme =>
+                string.Equals(theme.Name, "Focus Halo", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(theme.Author, "HoloMouse", StringComparison.OrdinalIgnoreCase));
+            if (focus is not null)
+            {
+                var defaultLeague = configuration.Profiles.FirstOrDefault(profile =>
+                    string.Equals(profile.Name, "League of Legends", StringComparison.OrdinalIgnoreCase) &&
+                    profile.DisplayMode == CursorDisplayMode.HaloAssist &&
+                    profile.ThemeId == focus.Id &&
+                    profile.Targets is { Count: 1 } &&
+                    string.Equals(profile.Targets[0].ExecutableName, "League of Legends.exe",
+                        StringComparison.OrdinalIgnoreCase) &&
+                    string.IsNullOrWhiteSpace(profile.Targets[0].FullPath));
+                if (defaultLeague is not null)
+                {
+                    defaultLeague.ThemeId = aurora.Id;
+                }
+            }
+
+            configuration.SchemaVersion = 5;
+        }
+
         var themeIds = configuration.Themes.Select(x => x.Id).ToHashSet();
         foreach (var profile in configuration.Profiles)
         {
@@ -175,6 +212,25 @@ public sealed class ConfigurationStore
 
         return configuration;
     }
+
+    private static bool IsHoloMouseAurora(CursorTheme theme) =>
+        string.Equals(theme.Name, "Aurora Glow Circle", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(theme.Author, "HoloMouse", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsPreviousAuroraDefault(CursorTheme theme) =>
+        theme.Shape == CursorShape.Ring &&
+        Math.Abs(theme.Size - 60) < 0.0001 &&
+        string.Equals(theme.FillColor, "#FFB8FBFF", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(theme.OutlineColor, "#00000000", StringComparison.OrdinalIgnoreCase) &&
+        Math.Abs(theme.OutlineWidth) < 0.0001 &&
+        string.Equals(theme.GlowColor, "#FF00E5FF", StringComparison.OrdinalIgnoreCase) &&
+        Math.Abs(theme.GlowRadius - 20) < 0.0001 &&
+        Math.Abs(theme.GlowIntensity - 1) < 0.0001 &&
+        theme.PulseEnabled &&
+        Math.Abs(theme.PulseSpeed - 0.8) < 0.0001 &&
+        !theme.HueCycleEnabled &&
+        theme.TrailLength == 0 &&
+        theme.TrailDurationMs == 0;
 
     public static JsonSerializerOptions CreateJsonOptions() => new()
     {

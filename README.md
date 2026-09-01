@@ -2,7 +2,7 @@
 
 HoloMouse is an independent, open-source Windows alternative to YoloMouse. It makes game cursors easier to see with custom pointer overlays, contrast rings, glow, and color effects.
 
-The default profile supports `League of Legends.exe`. Any Windows application can be added to a profile.
+The default profile supports `League of Legends.exe` with **Aurora Glow Circle** in **Halo Assist** mode. Any Windows application can be added to a profile.
 
 > HoloMouse is currently an unsigned alpha for Windows 10/11 x64.
 
@@ -10,8 +10,8 @@ The default profile supports `League of Legends.exe`. Any Windows application ca
 
 1. Download the Windows x64 MSI or portable ZIP from Releases.
 2. Install the MSI, or extract the ZIP and run `HoloMouse.exe`.
-3. Select the League profile and choose a cursor design.
-4. Select **Save profile**, then run League in borderless or windowed mode.
+3. Run League in borderless or windowed mode. The default Aurora halo activates automatically.
+4. To customize it, select the League profile, choose a cursor design, and select **Save profile**.
 5. Closing the window sends HoloMouse to the notification area.
 
 ## Display modes
@@ -88,7 +88,7 @@ Configuration and imported assets are stored under `%LOCALAPPDATA%\HoloMouse`.
 
 ## Release trust
 
-`0.2.0-alpha.3` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
+`0.2.0-alpha.4` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
 
 ## Legal
 

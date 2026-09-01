@@ -115,6 +115,33 @@ public sealed class ConfigurationStoreTests : IDisposable
         Assert.True(migrated.Settings.LowLatencyTracking);
     }
 
+    [Fact]
+    public void VersionFourMovesUntouchedLeagueDefaultToCurrentAurora()
+    {
+        Directory.CreateDirectory(_root);
+        var store = new ConfigurationStore(_root);
+        var versionFour = BuiltInConfiguration.Create();
+        var aurora = versionFour.Themes.Single(theme => theme.Name == "Aurora Glow Circle");
+        aurora.FillColor = "#FFB8FBFF";
+        aurora.GlowColor = "#FF00E5FF";
+        aurora.GlowRadius = 20;
+        var focus = versionFour.Themes.Single(theme => theme.Name == "Focus Halo");
+        versionFour.Profiles.Single().ThemeId = focus.Id;
+        versionFour.SchemaVersion = 4;
+        File.WriteAllText(store.ConfigurationPath,
+            JsonSerializer.Serialize(versionFour, ConfigurationStore.CreateJsonOptions()));
+
+        var migrated = store.Load();
+
+        var migratedAurora = migrated.Themes.Single(theme => theme.Name == "Aurora Glow Circle");
+        Assert.Equal(AppConfiguration.CurrentSchemaVersion, migrated.SchemaVersion);
+        Assert.Equal("#FFFFFFFF", migratedAurora.FillColor);
+        Assert.Equal("#FFFF0000", migratedAurora.GlowColor);
+        Assert.Equal(24.47768395657422, migratedAurora.GlowRadius);
+        Assert.Equal(CursorDisplayMode.HaloAssist, migrated.Profiles.Single().DisplayMode);
+        Assert.Equal(migratedAurora.Id, migrated.Profiles.Single().ThemeId);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root))

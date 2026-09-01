@@ -28,6 +28,7 @@ public partial class MainWindow : Window, IDisposable
     private AppConfiguration _configuration;
     private HotkeyManager? _hotkey;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
+    private System.Drawing.Icon? _trayIconImage;
     private bool _loadingControls;
     private bool _isExiting;
     private bool _disposed;
@@ -103,9 +104,13 @@ public partial class MainWindow : Window, IDisposable
 
     private void CreateTrayIcon()
     {
+        if (!string.IsNullOrWhiteSpace(Environment.ProcessPath))
+        {
+            _trayIconImage = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath);
+        }
         _trayIcon = new System.Windows.Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = _trayIconImage ?? System.Drawing.SystemIcons.Application,
             Text = "HoloMouse — no matching profile",
             Visible = true
         };
@@ -124,8 +129,12 @@ public partial class MainWindow : Window, IDisposable
         menu.Items.Add("Open HoloMouse", null, (_, _) => Dispatcher.Invoke(ShowFromTray));
         menu.Items.Add(_overlay.IsPaused ? "Resume overlay" : "Pause overlay", null,
             (_, _) => Dispatcher.Invoke(TogglePause));
-        menu.Items.Add(new System.Windows.Forms.ToolStripMenuItem(
-            _activeProfile is null ? "Active: none" : $"Active: {_activeProfile}") { Enabled = false });
+        var activeItem = new System.Windows.Forms.ToolStripMenuItem(
+            _activeProfile is null ? "Active: none" : $"Active: {_activeProfile}")
+        {
+            Enabled = false
+        };
+        menu.Items.Add(activeItem);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         var startup = new System.Windows.Forms.ToolStripMenuItem("Start with Windows")
         {
@@ -265,7 +274,10 @@ public partial class MainWindow : Window, IDisposable
 
     private void AddProfile_Click(object sender, RoutedEventArgs e)
     {
-        var theme = _configuration.Themes.First();
+        var theme = _configuration.Themes.FirstOrDefault(candidate =>
+            string.Equals(candidate.Name, "Aurora Glow Circle", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(candidate.Author, "HoloMouse", StringComparison.OrdinalIgnoreCase))
+            ?? _configuration.Themes.First();
         var profile = new CursorProfile
         {
             Name = "New profile",
@@ -517,8 +529,7 @@ public partial class MainWindow : Window, IDisposable
 
     private void UpdateDisplayModeHelp()
     {
-        ProfileModeHelpText.Text = ProfileModeCombo.SelectedItem is DisplayModeOption
-            { Mode: CursorDisplayMode.Replacement }
+        ProfileModeHelpText.Text = ProfileModeCombo.SelectedItem is DisplayModeOption { Mode: CursorDisplayMode.Replacement }
             ? "League's original cursor may remain visible."
             : "Recommended for League: adds a contrast ring to its cursor.";
     }
@@ -745,6 +756,7 @@ public partial class MainWindow : Window, IDisposable
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
         }
+        _trayIconImage?.Dispose();
     }
 
     private sealed class DialogOwner(nint handle) : System.Windows.Forms.IWin32Window

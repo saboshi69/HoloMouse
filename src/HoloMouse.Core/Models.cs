@@ -29,7 +29,7 @@ public enum CursorShape
 
 public sealed class AppConfiguration
 {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public AppSettings Settings { get; set; } = new();
@@ -380,11 +380,11 @@ public static class BuiltInConfiguration
             Name = "Aurora Glow Circle",
             Shape = CursorShape.Ring,
             Size = 60,
-            FillColor = "#FFB8FBFF",
+            FillColor = "#FFFFFFFF",
             OutlineColor = "#00000000",
             OutlineWidth = 0,
-            GlowColor = "#FF00E5FF",
-            GlowRadius = 20,
+            GlowColor = "#FFFF0000",
+            GlowRadius = 24.47768395657422,
             GlowIntensity = 1,
             PulseEnabled = true,
             PulseSpeed = 0.8,
@@ -423,7 +423,7 @@ public static class BuiltInConfiguration
                 {
                     Name = "League of Legends",
                     DisplayMode = CursorDisplayMode.HaloAssist,
-                    ThemeId = focus.Id,
+                    ThemeId = auroraGlowCircle.Id,
                     Targets = [new TargetRule { ExecutableName = "League of Legends.exe" }]
                 }
             ]

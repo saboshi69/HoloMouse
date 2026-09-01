@@ -15,6 +15,11 @@ public sealed class ProfileMatcherTests
             theme => Assert.Equal(0, theme.OutlineWidth));
         var league = Assert.Single(configuration.Profiles);
         Assert.Equal(CursorDisplayMode.HaloAssist, league.DisplayMode);
+        Assert.Equal("Aurora Glow Circle", configuration.Themes.Single(theme => theme.Id == league.ThemeId).Name);
+        var aurora = configuration.Themes.Single(theme => theme.Name == "Aurora Glow Circle");
+        Assert.Equal("#FFFFFFFF", aurora.FillColor);
+        Assert.Equal("#FFFF0000", aurora.GlowColor);
+        Assert.Equal(24.47768395657422, aurora.GlowRadius);
         Assert.Equal("League of Legends.exe", Assert.Single(league.Targets).ExecutableName);
     }
 
