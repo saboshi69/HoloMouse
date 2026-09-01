@@ -14,12 +14,22 @@ public enum CursorShape
     Ring,
     Dot,
     Crosshair,
+    Diamond,
+    Chevron,
+    Brackets,
+    Bullseye,
+    Triangle,
+    Hexagon,
+    Star,
+    Orbit,
+    Beacon,
+    SplitRing,
     Imported
 }
 
 public sealed class AppConfiguration
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public AppSettings Settings { get; set; } = new();
@@ -100,8 +110,8 @@ public sealed class CursorTheme
     public double PulseSpeed { get; set; } = 1.5;
     public bool HueCycleEnabled { get; set; }
     public double HueSpeed { get; set; } = 0.15;
-    public int TrailLength { get; set; } = 8;
-    public int TrailDurationMs { get; set; } = 140;
+    public int TrailLength { get; set; }
+    public int TrailDurationMs { get; set; }
     public string? Author { get; set; }
     public string? SourceUrl { get; set; }
     public string? License { get; set; }
@@ -156,8 +166,8 @@ public static class BuiltInConfiguration
             GlowIntensity = 0.9,
             HueCycleEnabled = true,
             HueSpeed = 0.12,
-            TrailLength = 6,
-            TrailDurationMs = 120,
+            TrailLength = 0,
+            TrailDurationMs = 0,
             Author = "HoloMouse"
         };
 
@@ -166,7 +176,7 @@ public static class BuiltInConfiguration
             Name = "Focus Halo",
             Shape = CursorShape.Ring,
             Size = 58,
-            FillColor = "#00FFFFFF",
+            FillColor = "#FFFFFFFF",
             OutlineColor = "#FF030712",
             OutlineWidth = 5,
             GlowColor = "#FFFFFF00",
@@ -191,8 +201,8 @@ public static class BuiltInConfiguration
             GlowIntensity = 0.9,
             HueCycleEnabled = true,
             HueSpeed = 0.2,
-            TrailLength = 14,
-            TrailDurationMs = 190,
+            TrailLength = 0,
+            TrailDurationMs = 0,
             Author = "HoloMouse"
         };
 
@@ -207,14 +217,171 @@ public static class BuiltInConfiguration
             GlowColor = "#FF39FF88",
             GlowRadius = 8,
             GlowIntensity = 0.8,
-            TrailLength = 3,
-            TrailDurationMs = 80,
+            TrailLength = 0,
+            TrailDurationMs = 0,
+            Author = "HoloMouse"
+        };
+
+        var solarDiamond = new CursorTheme
+        {
+            Name = "Solar Diamond",
+            Shape = CursorShape.Diamond,
+            Size = 42,
+            FillColor = "#FFFFFF00",
+            OutlineColor = "#FF171006",
+            OutlineWidth = 3,
+            GlowColor = "#FFFF7A00",
+            GlowRadius = 13,
+            GlowIntensity = 0.92,
+            Author = "HoloMouse"
+        };
+
+        var aquaChevron = new CursorTheme
+        {
+            Name = "Aqua Chevron",
+            Shape = CursorShape.Chevron,
+            Size = 54,
+            FillColor = "#FF7DF9FF",
+            OutlineColor = "#FF02131F",
+            OutlineWidth = 4,
+            GlowColor = "#FF00D9FF",
+            GlowRadius = 10,
+            GlowIntensity = 0.85,
+            Author = "HoloMouse"
+        };
+
+        var magentaBrackets = new CursorTheme
+        {
+            Name = "Magenta Brackets",
+            Shape = CursorShape.Brackets,
+            Size = 52,
+            FillColor = "#FFFFB3F2",
+            OutlineColor = "#FF1A0618",
+            OutlineWidth = 4,
+            GlowColor = "#FFFF2BD6",
+            GlowRadius = 12,
+            GlowIntensity = 0.9,
+            Author = "HoloMouse"
+        };
+
+        var whiteBullseye = new CursorTheme
+        {
+            Name = "White Bullseye",
+            Shape = CursorShape.Bullseye,
+            Size = 48,
+            FillColor = "#FFFFFFFF",
+            OutlineColor = "#FF020617",
+            OutlineWidth = 3,
+            GlowColor = "#FF60A5FA",
+            GlowRadius = 8,
+            GlowIntensity = 0.72,
+            Author = "HoloMouse"
+        };
+
+        var emberTriangle = new CursorTheme
+        {
+            Name = "Ember Triangle",
+            Shape = CursorShape.Triangle,
+            Size = 46,
+            HotspotX = 0.5,
+            HotspotY = 0.08,
+            FillColor = "#FFFF6B35",
+            OutlineColor = "#FF190A04",
+            OutlineWidth = 3,
+            GlowColor = "#FFFFB000",
+            GlowRadius = 13,
+            GlowIntensity = 0.88,
+            PulseEnabled = true,
+            PulseSpeed = 1.1,
+            Author = "HoloMouse"
+        };
+
+        var limeHex = new CursorTheme
+        {
+            Name = "Lime Hex",
+            Shape = CursorShape.Hexagon,
+            Size = 44,
+            FillColor = "#FFB7FF3C",
+            OutlineColor = "#FF071406",
+            OutlineWidth = 3,
+            GlowColor = "#FF55FF66",
+            GlowRadius = 10,
+            GlowIntensity = 0.82,
+            Author = "HoloMouse"
+        };
+
+        var violetStar = new CursorTheme
+        {
+            Name = "Violet Star",
+            Shape = CursorShape.Star,
+            Size = 48,
+            FillColor = "#FFE9D5FF",
+            OutlineColor = "#FF130522",
+            OutlineWidth = 3,
+            GlowColor = "#FFB34DFF",
+            GlowRadius = 14,
+            GlowIntensity = 0.9,
+            HueCycleEnabled = true,
+            HueSpeed = 0.08,
+            Author = "HoloMouse"
+        };
+
+        var iceOrbit = new CursorTheme
+        {
+            Name = "Ice Orbit",
+            Shape = CursorShape.Orbit,
+            Size = 56,
+            FillColor = "#FFE6FCFF",
+            OutlineColor = "#FF03141C",
+            OutlineWidth = 3,
+            GlowColor = "#FF67E8F9",
+            GlowRadius = 11,
+            GlowIntensity = 0.85,
+            Author = "HoloMouse"
+        };
+
+        var rubyBeacon = new CursorTheme
+        {
+            Name = "Ruby Beacon",
+            Shape = CursorShape.Beacon,
+            Size = 58,
+            HotspotX = 0.5,
+            HotspotY = 0.95,
+            FillColor = "#FFFFE4E6",
+            OutlineColor = "#FF200407",
+            OutlineWidth = 3,
+            GlowColor = "#FFFF1744",
+            GlowRadius = 15,
+            GlowIntensity = 0.94,
+            PulseEnabled = true,
+            PulseSpeed = 1.4,
+            Author = "HoloMouse"
+        };
+
+        var spectrumSplitRing = new CursorTheme
+        {
+            Name = "Spectrum Split Ring",
+            Shape = CursorShape.SplitRing,
+            Size = 58,
+            FillColor = "#FFFFFFFF",
+            OutlineColor = "#FF080B16",
+            OutlineWidth = 4,
+            GlowColor = "#FF00E5FF",
+            GlowRadius = 14,
+            GlowIntensity = 0.92,
+            HueCycleEnabled = true,
+            HueSpeed = 0.18,
             Author = "HoloMouse"
         };
 
         return new AppConfiguration
         {
-            Themes = [prism, focus, comet, crosshair],
+            Themes =
+            [
+                prism, focus, comet, crosshair, solarDiamond, aquaChevron, magentaBrackets,
+                whiteBullseye, emberTriangle, limeHex, violetStar, iceOrbit, rubyBeacon,
+                spectrumSplitRing
+            ],
             Profiles =
             [
                 new CursorProfile

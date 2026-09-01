@@ -143,9 +143,11 @@ internal static class CursorDrawing
         var fillColor = ToColor(ThemeMath.ParseColor(theme.FillColor, new Rgba(255, 255, 255, 255)));
         var outlineColor = ToColor(ThemeMath.ParseColor(theme.OutlineColor, new Rgba(255, 3, 7, 18)));
         var fill = new SolidColorBrush(fillColor);
-        var outline = new Pen(new SolidColorBrush(outlineColor), Math.Max(1, theme.OutlineWidth / dpiScale));
+        Pen? outline = theme.OutlineWidth <= 0
+            ? null
+            : new Pen(new SolidColorBrush(outlineColor), theme.OutlineWidth / dpiScale);
         fill.Freeze();
-        outline.Freeze();
+        outline?.Freeze();
         DrawShape(dc, shape, cursor, size, hotspotX, hotspotY, fill, outline);
         dc.Pop();
     }
@@ -183,10 +185,13 @@ internal static class CursorDrawing
         double hotspotX,
         double hotspotY,
         Brush fill,
-        Pen outline)
+        Pen? outline)
     {
         var left = cursor.X - hotspotX * size;
         var top = cursor.Y - hotspotY * size;
+        var isGlowPass = ReferenceEquals(fill, Brushes.Transparent) && outline is not null;
+        var stroke = isGlowPass ? outline! : CreatePrimaryPen(fill, size);
+        var edge = isGlowPass ? null : CreateEdgePen(outline, stroke);
         switch (shape)
         {
             case CursorShape.Arrow:
@@ -198,26 +203,244 @@ internal static class CursorDrawing
             case CursorShape.Crosshair:
                 var radius = size * 0.42;
                 var gap = size * 0.12;
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X - radius, cursor.Y),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X - radius, cursor.Y),
                     new System.Windows.Point(cursor.X - gap, cursor.Y));
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X + gap, cursor.Y),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X + gap, cursor.Y),
                     new System.Windows.Point(cursor.X + radius, cursor.Y));
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X, cursor.Y - radius),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X, cursor.Y - radius),
                     new System.Windows.Point(cursor.X, cursor.Y - gap));
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X, cursor.Y + gap),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X, cursor.Y + gap),
                     new System.Windows.Point(cursor.X, cursor.Y + radius));
                 dc.DrawEllipse(fill, outline, cursor, size * 0.07, size * 0.07);
                 break;
+            case CursorShape.Diamond:
+                dc.DrawGeometry(fill, outline, CreatePolygonGeometry(left, top, size, 4, Math.PI / 4));
+                break;
+            case CursorShape.Chevron:
+                var chevronRadius = size * 0.36;
+                DrawLine(dc, edge, stroke,
+                    new System.Windows.Point(cursor.X - chevronRadius, cursor.Y - chevronRadius * 0.62),
+                    new System.Windows.Point(cursor.X, cursor.Y + chevronRadius * 0.48));
+                DrawLine(dc, edge, stroke,
+                    new System.Windows.Point(cursor.X, cursor.Y + chevronRadius * 0.48),
+                    new System.Windows.Point(cursor.X + chevronRadius, cursor.Y - chevronRadius * 0.62));
+                break;
+            case CursorShape.Brackets:
+                DrawBrackets(dc, cursor, size, edge, stroke);
+                break;
+            case CursorShape.Bullseye:
+                var bullseyeRadius = size * 0.39;
+                DrawEllipse(dc, edge, stroke, cursor, bullseyeRadius);
+                DrawEllipse(dc, edge, stroke, cursor, bullseyeRadius * 0.48);
+                dc.DrawEllipse(fill, outline, cursor, size * 0.055, size * 0.055);
+                break;
+            case CursorShape.Triangle:
+                dc.DrawGeometry(fill, outline, CreatePolygonGeometry(left, top, size, 3, -Math.PI / 2));
+                break;
+            case CursorShape.Hexagon:
+                dc.DrawGeometry(fill, outline, CreatePolygonGeometry(left, top, size, 6, 0));
+                break;
+            case CursorShape.Star:
+                dc.DrawGeometry(fill, outline, CreateStarGeometry(left, top, size));
+                break;
+            case CursorShape.Orbit:
+                var orbitRadius = size * 0.31;
+                DrawEllipse(dc, edge, stroke, cursor, orbitRadius);
+                for (var orbit = 0; orbit < 3; orbit++)
+                {
+                    var angle = orbit * Math.PI * 2 / 3 - Math.PI / 2;
+                    var satellite = new System.Windows.Point(
+                        cursor.X + Math.Cos(angle) * orbitRadius,
+                        cursor.Y + Math.Sin(angle) * orbitRadius);
+                    dc.DrawEllipse(fill, outline, satellite, size * 0.075, size * 0.075);
+                }
+                dc.DrawEllipse(fill, outline, cursor, size * 0.055, size * 0.055);
+                break;
+            case CursorShape.Beacon:
+                dc.DrawGeometry(fill, outline, CreateBeaconGeometry(left, top, size));
+                break;
+            case CursorShape.SplitRing:
+                DrawSplitRing(dc, cursor, size, edge, stroke);
+                break;
             default:
                 var ringRadius = size * 0.40;
-                dc.DrawEllipse(Brushes.Transparent, outline, cursor, ringRadius, ringRadius);
+                DrawEllipse(dc, edge, stroke, cursor, ringRadius);
                 var tick = size * 0.10;
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X - ringRadius - tick, cursor.Y),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X - ringRadius - tick, cursor.Y),
                     new System.Windows.Point(cursor.X - ringRadius + tick, cursor.Y));
-                dc.DrawLine(outline, new System.Windows.Point(cursor.X + ringRadius - tick, cursor.Y),
+                DrawLine(dc, edge, stroke, new System.Windows.Point(cursor.X + ringRadius - tick, cursor.Y),
                     new System.Windows.Point(cursor.X + ringRadius + tick, cursor.Y));
                 break;
         }
+    }
+
+    private static Pen CreatePrimaryPen(Brush fill, double size)
+    {
+        var pen = new Pen(fill, Math.Max(2, size * 0.075))
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round
+        };
+        pen.Freeze();
+        return pen;
+    }
+
+    private static Pen? CreateEdgePen(Pen? outline, Pen primary)
+    {
+        if (outline is null)
+        {
+            return null;
+        }
+        var edge = new Pen(outline.Brush, outline.Thickness * 2 + primary.Thickness)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round
+        };
+        edge.Freeze();
+        return edge;
+    }
+
+    private static void DrawLine(
+        DrawingContext dc,
+        Pen? edge,
+        Pen stroke,
+        System.Windows.Point start,
+        System.Windows.Point end)
+    {
+        if (edge is not null)
+        {
+            dc.DrawLine(edge, start, end);
+        }
+        dc.DrawLine(stroke, start, end);
+    }
+
+    private static void DrawEllipse(
+        DrawingContext dc,
+        Pen? edge,
+        Pen stroke,
+        System.Windows.Point center,
+        double radius)
+    {
+        if (edge is not null)
+        {
+            dc.DrawEllipse(Brushes.Transparent, edge, center, radius, radius);
+        }
+        dc.DrawEllipse(Brushes.Transparent, stroke, center, radius, radius);
+    }
+
+    private static void DrawBrackets(
+        DrawingContext dc,
+        System.Windows.Point cursor,
+        double size,
+        Pen? edge,
+        Pen stroke)
+    {
+        var radius = size * 0.35;
+        var arm = size * 0.17;
+        DrawLine(dc, edge, stroke, new(cursor.X - radius, cursor.Y - radius), new(cursor.X - radius + arm, cursor.Y - radius));
+        DrawLine(dc, edge, stroke, new(cursor.X - radius, cursor.Y - radius), new(cursor.X - radius, cursor.Y - radius + arm));
+        DrawLine(dc, edge, stroke, new(cursor.X + radius, cursor.Y - radius), new(cursor.X + radius - arm, cursor.Y - radius));
+        DrawLine(dc, edge, stroke, new(cursor.X + radius, cursor.Y - radius), new(cursor.X + radius, cursor.Y - radius + arm));
+        DrawLine(dc, edge, stroke, new(cursor.X - radius, cursor.Y + radius), new(cursor.X - radius + arm, cursor.Y + radius));
+        DrawLine(dc, edge, stroke, new(cursor.X - radius, cursor.Y + radius), new(cursor.X - radius, cursor.Y + radius - arm));
+        DrawLine(dc, edge, stroke, new(cursor.X + radius, cursor.Y + radius), new(cursor.X + radius - arm, cursor.Y + radius));
+        DrawLine(dc, edge, stroke, new(cursor.X + radius, cursor.Y + radius), new(cursor.X + radius, cursor.Y + radius - arm));
+    }
+
+    private static void DrawSplitRing(
+        DrawingContext dc,
+        System.Windows.Point cursor,
+        double size,
+        Pen? edge,
+        Pen stroke)
+    {
+        var radius = size * 0.36;
+        for (var segment = 0; segment < 4; segment++)
+        {
+            var startAngle = segment * Math.PI / 2 + 0.18;
+            var endAngle = (segment + 1) * Math.PI / 2 - 0.18;
+            var start = new System.Windows.Point(
+                cursor.X + Math.Cos(startAngle) * radius,
+                cursor.Y + Math.Sin(startAngle) * radius);
+            var end = new System.Windows.Point(
+                cursor.X + Math.Cos(endAngle) * radius,
+                cursor.Y + Math.Sin(endAngle) * radius);
+            var geometry = new StreamGeometry();
+            using (var context = geometry.Open())
+            {
+                context.BeginFigure(start, false, false);
+                context.ArcTo(end, new System.Windows.Size(radius, radius), 0, false, SweepDirection.Clockwise, true, false);
+            }
+            geometry.Freeze();
+            if (edge is not null)
+            {
+                dc.DrawGeometry(null, edge, geometry);
+            }
+            dc.DrawGeometry(null, stroke, geometry);
+        }
+    }
+
+    private static Geometry CreatePolygonGeometry(double left, double top, double size, int points, double rotation)
+    {
+        var geometry = new StreamGeometry();
+        var center = new System.Windows.Point(left + size / 2, top + size / 2);
+        var radius = size * 0.39;
+        using (var context = geometry.Open())
+        {
+            for (var point = 0; point < points; point++)
+            {
+                var angle = rotation + point * Math.PI * 2 / points;
+                var position = new System.Windows.Point(
+                    center.X + Math.Cos(angle) * radius,
+                    center.Y + Math.Sin(angle) * radius);
+                if (point == 0) context.BeginFigure(position, true, true);
+                else context.LineTo(position, true, false);
+            }
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Geometry CreateStarGeometry(double left, double top, double size)
+    {
+        var geometry = new StreamGeometry();
+        var center = new System.Windows.Point(left + size / 2, top + size / 2);
+        using (var context = geometry.Open())
+        {
+            for (var point = 0; point < 10; point++)
+            {
+                var radius = point % 2 == 0 ? size * 0.40 : size * 0.18;
+                var angle = -Math.PI / 2 + point * Math.PI / 5;
+                var position = new System.Windows.Point(
+                    center.X + Math.Cos(angle) * radius,
+                    center.Y + Math.Sin(angle) * radius);
+                if (point == 0) context.BeginFigure(position, true, true);
+                else context.LineTo(position, true, false);
+            }
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Geometry CreateBeaconGeometry(double left, double top, double size)
+    {
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            context.BeginFigure(new(left + size * 0.5, top + size * 0.04), true, true);
+            context.BezierTo(
+                new(left + size * 0.82, top + size * 0.28),
+                new(left + size * 0.74, top + size * 0.61),
+                new(left + size * 0.5, top + size * 0.96), true, false);
+            context.BezierTo(
+                new(left + size * 0.26, top + size * 0.61),
+                new(left + size * 0.18, top + size * 0.28),
+                new(left + size * 0.5, top + size * 0.04), true, false);
+        }
+        geometry.Freeze();
+        return geometry;
     }
 
     private static Geometry CreateArrowGeometry(double left, double top, double size)

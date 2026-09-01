@@ -9,7 +9,8 @@ public sealed class ProfileMatcherTests
     {
         var configuration = BuiltInConfiguration.Create();
 
-        Assert.Equal(4, configuration.Themes.Count);
+        Assert.Equal(14, configuration.Themes.Count);
+        Assert.All(configuration.Themes, theme => Assert.Equal(0, theme.TrailLength));
         var league = Assert.Single(configuration.Profiles);
         Assert.Equal(CursorDisplayMode.HaloAssist, league.DisplayMode);
         Assert.Equal("League of Legends.exe", Assert.Single(league.Targets).ExecutableName);

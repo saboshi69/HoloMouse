@@ -222,6 +222,13 @@ public partial class MainWindow : Window, IDisposable
         {
             return;
         }
+        ApplyProfileControls(profile);
+        SaveConfiguration("Profile saved");
+        ProfilesList.Items.Refresh();
+    }
+
+    private void ApplyProfileControls(CursorProfile profile)
+    {
         profile.Name = string.IsNullOrWhiteSpace(ProfileNameBox.Text) ? "Unnamed profile" : ProfileNameBox.Text.Trim();
         profile.Enabled = ProfileEnabledCheck.IsChecked == true;
         if (ProfileModeCombo.SelectedItem is CursorDisplayMode mode)
@@ -232,8 +239,17 @@ public partial class MainWindow : Window, IDisposable
         {
             profile.ThemeId = theme.Id;
         }
-        SaveConfiguration("Profile saved");
+    }
+
+    private void SaveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilesList.SelectedItem is not CursorProfile profile)
+        {
+            return;
+        }
+        ApplyProfileControls(profile);
         ProfilesList.Items.Refresh();
+        SaveConfiguration("Profile saved");
     }
 
     private void AddProfile_Click(object sender, RoutedEventArgs e)
@@ -346,7 +362,11 @@ public partial class MainWindow : Window, IDisposable
         FillColorBox.Text = theme?.FillColor ?? "#FFFFFFFF";
         OutlineColorBox.Text = theme?.OutlineColor ?? "#FF030712";
         OutlineSlider.Value = theme?.OutlineWidth ?? 3;
+        OutlineEnabledCheck.IsChecked = (theme?.OutlineWidth ?? 3) > 0;
+        OutlineSlider.IsEnabled = OutlineEnabledCheck.IsChecked == true;
+        UpdateOutlineWidthLabel();
         GlowColorBox.Text = theme?.GlowColor ?? "#FF00E5FF";
+        UpdateColorButtonPreviews();
         GlowRadiusSlider.Value = theme?.GlowRadius ?? 10;
         GlowIntensitySlider.Value = theme?.GlowIntensity ?? 0.8;
         HueCycleCheck.IsChecked = theme?.HueCycleEnabled ?? false;
@@ -366,6 +386,7 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
         ApplyThemeControls(theme);
+        UpdateOutlineWidthLabel();
         DesignerPreview.Theme = null;
         DesignerPreview.Theme = theme;
         ThemesList.Items.Refresh();
@@ -383,7 +404,7 @@ public partial class MainWindow : Window, IDisposable
         theme.HotspotY = HotspotYSlider.Value;
         theme.FillColor = FillColorBox.Text.Trim();
         theme.OutlineColor = OutlineColorBox.Text.Trim();
-        theme.OutlineWidth = OutlineSlider.Value;
+        theme.OutlineWidth = OutlineEnabledCheck.IsChecked == true ? OutlineSlider.Value : 0;
         theme.GlowColor = GlowColorBox.Text.Trim();
         theme.GlowRadius = GlowRadiusSlider.Value;
         theme.GlowIntensity = GlowIntensitySlider.Value;
@@ -395,6 +416,103 @@ public partial class MainWindow : Window, IDisposable
         theme.TrailDurationMs = (int)Math.Round(TrailDurationSlider.Value);
         theme.Clamp();
     }
+
+    private void OutlineEnabledCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loadingControls)
+        {
+            return;
+        }
+
+        OutlineSlider.IsEnabled = OutlineEnabledCheck.IsChecked == true;
+        if (OutlineEnabledCheck.IsChecked == true && OutlineSlider.Value <= 0)
+        {
+            OutlineSlider.Value = 3;
+        }
+        else if (OutlineEnabledCheck.IsChecked != true)
+        {
+            OutlineSlider.Value = 0;
+        }
+        ThemeControl_Changed(sender, e);
+    }
+
+    private void UpdateOutlineWidthLabel()
+    {
+        if (OutlineWidthValueText is null)
+        {
+            return;
+        }
+        OutlineWidthValueText.Text = OutlineEnabledCheck.IsChecked == true
+            ? $"{OutlineSlider.Value:0.0} px"
+            : "Off";
+    }
+
+    private void ChooseColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string target })
+        {
+            return;
+        }
+
+        using var dialog = new System.Windows.Forms.ColorDialog
+        {
+            AnyColor = true,
+            FullOpen = true
+        };
+        try
+        {
+            var current = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(GetColorBox(target).Text)!;
+            dialog.Color = System.Drawing.Color.FromArgb(current.A, current.R, current.G, current.B);
+        }
+        catch (Exception ex) when (ex is FormatException or NotSupportedException)
+        {
+            dialog.Color = System.Drawing.Color.White;
+        }
+        var owner = new DialogOwner(new WindowInteropHelper(this).Handle);
+        if (dialog.ShowDialog(owner) == System.Windows.Forms.DialogResult.OK)
+        {
+            SetColor(target, $"#FF{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}");
+        }
+    }
+
+    private void SetColor(string target, string color)
+    {
+        GetColorBox(target).Text = color;
+        UpdateColorButtonPreviews();
+        ThemeControl_Changed(this, new RoutedEventArgs());
+    }
+
+    private void UpdateColorButtonPreviews()
+    {
+        UpdateColorButtonPreview(FillColorButton, FillColorBox.Text);
+        UpdateColorButtonPreview(OutlineColorButton, OutlineColorBox.Text);
+        UpdateColorButtonPreview(GlowColorButton, GlowColorBox.Text);
+    }
+
+    private static void UpdateColorButtonPreview(System.Windows.Controls.Button button, string color)
+    {
+        try
+        {
+            var value = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color)!;
+            button.Background = new System.Windows.Media.SolidColorBrush(value);
+            var luminance = (0.2126 * value.R + 0.7152 * value.G + 0.0722 * value.B) / 255;
+            button.Foreground = luminance > 0.58
+                ? System.Windows.Media.Brushes.Black
+                : System.Windows.Media.Brushes.White;
+        }
+        catch (Exception ex) when (ex is FormatException or NotSupportedException)
+        {
+            button.ClearValue(BackgroundProperty);
+            button.ClearValue(ForegroundProperty);
+        }
+    }
+
+    private System.Windows.Controls.TextBox GetColorBox(string target) => target switch
+    {
+        "Fill" => FillColorBox,
+        "Outline" => OutlineColorBox,
+        _ => GlowColorBox
+    };
 
     private void SaveTheme_Click(object sender, RoutedEventArgs e)
     {
@@ -610,5 +728,10 @@ public partial class MainWindow : Window, IDisposable
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
         }
+    }
+
+    private sealed class DialogOwner(nint handle) : System.Windows.Forms.IWin32Window
+    {
+        public nint Handle { get; } = handle;
     }
 }

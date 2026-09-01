@@ -27,6 +27,8 @@ internal sealed class CursorOverlayWindow : Window
     private TimeSpan? _lastForegroundCheck;
     private TimeSpan _lastMovement;
     private TimeSpan _lastRender;
+    private double _lastDpiScale = 1;
+    private bool _renderInvalidated = true;
 
     public CursorOverlayWindow(Func<OverlaySnapshot> snapshotProvider, Action<string?> activeProfileChanged)
     {
@@ -120,12 +122,16 @@ internal sealed class CursorOverlayWindow : Window
             _lastMovement = now;
         }
         UpdateTrail();
-        var animated = _theme.HueCycleEnabled || _theme.PulseEnabled || _trail.Count > 0;
-        var frameDue = now - _lastRender >= TimeSpan.FromMilliseconds(16);
-        if (frameDue && (moved || animated || !IsVisible))
+        var hasTrail = _trail.Count > 0;
+        var dpiChanged = moved && !hasTrail && IsVisible && MoveStaticOverlayWindow();
+        var animated = _theme.HueCycleEnabled || _theme.PulseEnabled;
+        var frameInterval = moved && hasTrail ? 8 : 16;
+        var frameDue = now - _lastRender >= TimeSpan.FromMilliseconds(frameInterval);
+        if (_renderInvalidated || dpiChanged || !IsVisible || (frameDue && (animated || hasTrail)))
         {
             RenderFrame();
             _lastRender = now;
+            _renderInvalidated = false;
         }
         SetTimerInterval(now - _lastMovement < TimeSpan.FromMilliseconds(250) ? 4 : 16);
     }
@@ -145,10 +151,15 @@ internal sealed class CursorOverlayWindow : Window
         var profile = foreground is null
             ? null
             : ProfileMatcher.Match(snapshot.Configuration.Profiles, foreground.ExecutableName, foreground.FullPath);
-        _profile = profile;
-        _theme = profile is null
+        var theme = profile is null
             ? null
             : snapshot.Configuration.Themes.FirstOrDefault(x => x.Id == profile.ThemeId);
+        if (!ReferenceEquals(_profile, profile) || !ReferenceEquals(_theme, theme))
+        {
+            _renderInvalidated = true;
+        }
+        _profile = profile;
+        _theme = theme;
 
         var profileName = profile?.Name;
         if (!string.Equals(profileName, _reportedProfile, StringComparison.Ordinal))
@@ -214,6 +225,7 @@ internal sealed class CursorOverlayWindow : Window
             NativeMethods.SwpNoActivate | NativeMethods.SwpShowWindow);
 
         var dpiScale = Math.Max(1, NativeMethods.GetDpiForWindow(_handle)) / 96d;
+        _lastDpiScale = dpiScale;
         var now = _clock.Elapsed;
         var visualTrail = _trail.Select(sample => new VisualTrailPoint(
             new System.Windows.Point((sample.X - left) / dpiScale, (sample.Y - top) / dpiScale),
@@ -232,10 +244,33 @@ internal sealed class CursorOverlayWindow : Window
         }
     }
 
+    private bool MoveStaticOverlayWindow()
+    {
+        if (_handle == 0 || _theme is null)
+        {
+            return false;
+        }
+
+        var padding = (int)Math.Ceiling(_theme.Size + _theme.GlowRadius + 12);
+        NativeMethods.SetWindowPos(
+            _handle,
+            NativeMethods.HwndTopmost,
+            _cursor.X - padding,
+            _cursor.Y - padding,
+            Math.Max(2, padding * 2),
+            Math.Max(2, padding * 2),
+            NativeMethods.SwpNoActivate | NativeMethods.SwpShowWindow);
+        var dpiScale = Math.Max(1, NativeMethods.GetDpiForWindow(_handle)) / 96d;
+        var changed = Math.Abs(dpiScale - _lastDpiScale) > 0.001;
+        _lastDpiScale = dpiScale;
+        return changed;
+    }
+
     private void HideOverlay()
     {
         _trail.Clear();
         _cursorValid = false;
+        _renderInvalidated = true;
         if (IsVisible)
         {
             Hide();

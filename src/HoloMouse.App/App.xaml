@@ -57,6 +57,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#126C72" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
         <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
             <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
@@ -65,9 +70,35 @@
             <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
         </Style>
         <Style TargetType="ComboBox">
+            <Style.Resources>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#101728" />
+                </Style>
+            </Style.Resources>
             <Setter Property="Foreground" Value="#101728" />
             <Setter Property="Background" Value="#EAF0FF" />
             <Setter Property="Padding" Value="8,5" />
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Style.Resources>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#101728" />
+                </Style>
+            </Style.Resources>
+            <Setter Property="Foreground" Value="#101728" />
+            <Setter Property="Background" Value="#F7F9FF" />
+            <Setter Property="Padding" Value="9,7" />
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#D9F7F5" />
+                    <Setter Property="Foreground" Value="#08131E" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#BCEDE9" />
+                    <Setter Property="Foreground" Value="#08131E" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />

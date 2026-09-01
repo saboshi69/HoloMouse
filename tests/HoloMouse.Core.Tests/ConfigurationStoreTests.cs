@@ -1,4 +1,5 @@
 using HoloMouse.Core;
+using System.Text.Json;
 
 namespace HoloMouse.Core.Tests;
 
@@ -45,6 +46,34 @@ public sealed class ConfigurationStoreTests : IDisposable
 
         Assert.Equal(192, configuration.Themes[0].Size);
         Assert.Equal(24, configuration.Themes[0].TrailLength);
+    }
+
+    [Fact]
+    public void VersionOneConfigurationAddsPresetsAndDisablesDefaultTrails()
+    {
+        Directory.CreateDirectory(_root);
+        var store = new ConfigurationStore(_root);
+        var legacy = BuiltInConfiguration.Create();
+        legacy.SchemaVersion = 1;
+        legacy.Themes = legacy.Themes.Take(4).ToList();
+        foreach (var theme in legacy.Themes)
+        {
+            theme.TrailLength = 8;
+            theme.TrailDurationMs = 140;
+        }
+        File.WriteAllText(store.ConfigurationPath,
+            JsonSerializer.Serialize(legacy, ConfigurationStore.CreateJsonOptions()));
+
+        var migrated = store.Load();
+
+        Assert.Equal(AppConfiguration.CurrentSchemaVersion, migrated.SchemaVersion);
+        Assert.Equal(14, migrated.Themes.Count);
+        Assert.All(migrated.Themes.Take(4), theme =>
+        {
+            Assert.Equal(0, theme.TrailLength);
+            Assert.Equal(0, theme.TrailDurationMs);
+        });
+        Assert.True(File.Exists(store.BackupPath));
     }
 
     public void Dispose()

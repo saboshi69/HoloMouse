@@ -42,8 +42,8 @@ public sealed class CursorImportService(ConfigurationStore store)
             GlowColor = "#FF00E5FF",
             GlowRadius = 10,
             GlowIntensity = 0.85,
-            TrailLength = trailPath is null ? 0 : 12,
-            TrailDurationMs = trailPath is null ? 0 : 180,
+            TrailLength = 0,
+            TrailDurationMs = 0,
             Author = candidate.Manifest.Author,
             SourceUrl = candidate.Manifest.SourceUrl,
             License = candidate.Manifest.License

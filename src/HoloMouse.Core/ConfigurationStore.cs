@@ -41,7 +41,14 @@ public sealed class ConfigurationStore
 
             try
             {
-                return Normalize(Deserialize(ConfigurationPath));
+                var configuration = Deserialize(ConfigurationPath);
+                var needsMigration = configuration.SchemaVersion < AppConfiguration.CurrentSchemaVersion;
+                var normalized = Normalize(configuration);
+                if (needsMigration)
+                {
+                    Save(normalized);
+                }
+                return normalized;
             }
             catch (Exception) when (File.Exists(BackupPath))
             {
@@ -110,6 +117,33 @@ public sealed class ConfigurationStore
         if (configuration.Themes.Count == 0)
         {
             configuration.Themes.AddRange(BuiltInConfiguration.Create().Themes);
+        }
+
+        if (configuration.SchemaVersion < 2)
+        {
+            var builtIns = BuiltInConfiguration.Create().Themes;
+            var originalNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Prism Arrow", "Focus Halo", "Comet Dot", "Compact Crosshair"
+            };
+            foreach (var theme in configuration.Themes.Where(x =>
+                         string.Equals(x.Author, "HoloMouse", StringComparison.OrdinalIgnoreCase) &&
+                         originalNames.Contains(x.Name)))
+            {
+                theme.TrailLength = 0;
+                theme.TrailDurationMs = 0;
+                if (string.Equals(theme.Name, "Focus Halo", StringComparison.OrdinalIgnoreCase) &&
+                    theme.FillColor.StartsWith("#00", StringComparison.OrdinalIgnoreCase))
+                {
+                    theme.FillColor = "#FFFFFFFF";
+                }
+            }
+            foreach (var preset in builtIns.Where(preset => configuration.Themes.All(existing =>
+                         !string.Equals(existing.Name, preset.Name, StringComparison.OrdinalIgnoreCase))))
+            {
+                configuration.Themes.Add(preset);
+            }
+            configuration.SchemaVersion = 2;
         }
 
         var themeIds = configuration.Themes.Select(x => x.Id).ToHashSet();

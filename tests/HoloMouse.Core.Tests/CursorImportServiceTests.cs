@@ -52,7 +52,7 @@ public sealed class CursorImportServiceTests : IDisposable
     [Theory]
     [InlineData("skin.osk")]
     [InlineData("skin.zip")]
-    public void ImportsOsuArchivesWithHighResolutionTrail(string fileName)
+    public void ImportsOsuArchivesWithAvailableButDisabledHighResolutionTrail(string fileName)
     {
         var path = Path.Combine(_root, fileName);
         using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
@@ -66,7 +66,8 @@ public sealed class CursorImportServiceTests : IDisposable
 
         AssertImportedPng(theme);
         Assert.True(File.Exists(theme.TrailAssetPath));
-        Assert.Equal(12, theme.TrailLength);
+        Assert.Equal(0, theme.TrailLength);
+        Assert.Equal(0, theme.TrailDurationMs);
     }
 
     [Fact]
