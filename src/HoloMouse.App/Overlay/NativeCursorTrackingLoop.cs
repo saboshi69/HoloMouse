@@ -12,10 +12,12 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
 {
     private const long ActiveIntervalTicks = TimeSpan.TicksPerSecond / 240;
     private const long InactiveIntervalTicks = TimeSpan.TicksPerMillisecond * 50;
+    private static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(2);
     private readonly object _gate = new();
     private readonly ManualResetEventSlim _ready = new(false);
     private readonly Thread _thread;
     private TrackingState _state;
+    private long _lastHeartbeat;
     private volatile bool _available;
     private volatile bool _stopping;
     private bool _disposed;
@@ -32,7 +34,15 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
         _ready.Wait(TimeSpan.FromSeconds(1));
     }
 
-    public bool IsAvailable => _available && !_disposed;
+    public bool IsAvailable
+    {
+        get
+        {
+            var heartbeat = Volatile.Read(ref _lastHeartbeat);
+            return _available && !_disposed && heartbeat != 0 &&
+                   Stopwatch.GetElapsedTime(heartbeat) <= HeartbeatTimeout;
+        }
+    }
 
     public void Update(nint window, bool enabled, int anchorX, int anchorY)
     {
@@ -82,6 +92,7 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
         }
 
         _available = true;
+        Volatile.Write(ref _lastHeartbeat, Stopwatch.GetTimestamp());
         _ready.Set();
         try
         {
@@ -97,7 +108,11 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
                 }
 
                 var interval = state.Enabled ? ActiveIntervalTicks : InactiveIntervalTicks;
-                WaitForNextTick(timer, interval);
+                if (!WaitForNextTick(timer, interval))
+                {
+                    return;
+                }
+                Volatile.Write(ref _lastHeartbeat, Stopwatch.GetTimestamp());
                 lock (_gate)
                 {
                     state = _state;
@@ -121,7 +136,7 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
                     continue;
                 }
 
-                NativeMethods.SetWindowPos(
+                if (!NativeMethods.SetWindowPos(
                     state.Window,
                     0,
                     cursor.X - state.AnchorX,
@@ -132,7 +147,10 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
                     NativeMethods.SwpNoSize |
                     NativeMethods.SwpNoZOrder |
                     NativeMethods.SwpNoOwnerZOrder |
-                    NativeMethods.SwpNoSendChanging);
+                    NativeMethods.SwpNoSendChanging))
+                {
+                    return;
+                }
                 lastCursor = cursor;
                 cursorValid = true;
                 lastState = state;
@@ -145,17 +163,17 @@ internal sealed class NativeCursorTrackingLoop : IDisposable
         }
     }
 
-    private static void WaitForNextTick(nint timer, long intervalTicks)
+    private static bool WaitForNextTick(nint timer, long intervalTicks)
     {
         var dueTime = -intervalTicks;
         if (!NativeMethods.SetWaitableTimerEx(timer, ref dueTime, 0, 0, 0, 0, 0))
         {
             Thread.Sleep(TimeSpan.FromTicks(intervalTicks));
-            return;
+            return true;
         }
 
         var timeout = (uint)Math.Ceiling(TimeSpan.FromTicks(intervalTicks).TotalMilliseconds) + 100;
-        NativeMethods.WaitForSingleObject(timer, timeout);
+        return NativeMethods.WaitForSingleObject(timer, timeout) != uint.MaxValue;
     }
 
     public void Dispose()

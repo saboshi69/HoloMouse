@@ -53,6 +53,7 @@ public partial class MainWindow : Window, IDisposable
     public event EventHandler? ExitRequested;
 
     public void SetSessionLocked(bool value) => _overlay.SetSessionLocked(value);
+    public void RecoverAfterIdle() => _overlay.RecoverAfterIdle();
 
     private void InitializeControls()
     {
@@ -128,9 +129,9 @@ public partial class MainWindow : Window, IDisposable
         }
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("Open HoloMouse", null, (_, _) => Dispatcher.Invoke(ShowFromTray));
+        menu.Items.Add("Open HoloMouse", null, (_, _) => Dispatcher.BeginInvoke(ShowFromTray));
         menu.Items.Add(_overlay.IsPaused ? "Resume overlay" : "Pause overlay", null,
-            (_, _) => Dispatcher.Invoke(TogglePause));
+            (_, _) => Dispatcher.BeginInvoke(TogglePause));
         var activeItem = new System.Windows.Forms.ToolStripMenuItem(
             _activeProfile is null ? "Active: none" : $"Active: {_activeProfile}")
         {
@@ -143,14 +144,14 @@ public partial class MainWindow : Window, IDisposable
             Checked = StartupManager.IsEnabled(),
             CheckOnClick = true
         };
-        startup.Click += (_, _) => Dispatcher.Invoke(() =>
+        startup.Click += (_, _) => Dispatcher.BeginInvoke(() =>
         {
             SetStartup(startup.Checked);
             SaveConfiguration("Startup setting saved");
         });
         menu.Items.Add(startup);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => Dispatcher.Invoke(RequestExit));
+        menu.Items.Add("Exit", null, (_, _) => Dispatcher.BeginInvoke(RequestExit));
         var previous = _trayIcon.ContextMenuStrip;
         _trayIcon.ContextMenuStrip = menu;
         previous?.Dispose();

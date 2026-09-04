@@ -12,6 +12,7 @@ namespace HoloMouse.App.Overlay;
 
 internal sealed class CursorOverlayWindow : Window
 {
+    private static readonly TimeSpan WindowRefreshInterval = TimeSpan.FromSeconds(5);
     private readonly Func<OverlaySnapshot> _snapshotProvider;
     private readonly Action<string?> _activeProfileChanged;
     private readonly CursorOverlayVisual _visual = new();
@@ -28,7 +29,9 @@ internal sealed class CursorOverlayWindow : Window
     private TimeSpan? _lastForegroundCheck;
     private TimeSpan _lastMovement;
     private TimeSpan _lastRender;
+    private TimeSpan _lastWindowRefresh;
     private double _lastDpiScale = 1;
+    private long _recoveryVersion;
     private bool _renderInvalidated = true;
 
     public CursorOverlayWindow(Func<OverlaySnapshot> snapshotProvider, Action<string?> activeProfileChanged)
@@ -86,6 +89,11 @@ internal sealed class CursorOverlayWindow : Window
     {
         var now = _clock.Elapsed;
         var snapshot = _snapshotProvider();
+        if (snapshot.RecoveryVersion != _recoveryVersion)
+        {
+            _recoveryVersion = snapshot.RecoveryVersion;
+            ResetAfterIdle();
+        }
         if (_lastForegroundCheck is null || now - _lastForegroundCheck >= TimeSpan.FromMilliseconds(100))
         {
             RefreshProfile(snapshot);
@@ -126,8 +134,21 @@ internal sealed class CursorOverlayWindow : Window
         var hasTrail = _trail.Count > 0;
         var lowLatencyTracking = snapshot.Configuration.Settings.LowLatencyTracking &&
                                  _nativeTracking.IsAvailable && !hasTrail;
-        var dpiChanged = moved && !hasTrail && IsVisible &&
-                         (lowLatencyTracking ? HasDpiScaleChanged() : MoveStaticOverlayWindow());
+        var windowRefreshDue = !hasTrail && IsVisible &&
+                               now - _lastWindowRefresh >= WindowRefreshInterval;
+        var dpiChanged = false;
+        if (!hasTrail && IsVisible)
+        {
+            if (windowRefreshDue || (moved && !lowLatencyTracking))
+            {
+                dpiChanged = MoveStaticOverlayWindow();
+                _lastWindowRefresh = now;
+            }
+            else if (moved)
+            {
+                dpiChanged = HasDpiScaleChanged();
+            }
+        }
         var animated = _theme.HueCycleEnabled || _theme.PulseEnabled;
         var frameInterval = moved && hasTrail ? 8 : 16;
         var frameDue = now - _lastRender >= TimeSpan.FromMilliseconds(frameInterval);
@@ -229,6 +250,7 @@ internal sealed class CursorOverlayWindow : Window
         var height = Math.Max(2, maxY - minY + padding * 2);
         NativeMethods.SetWindowPos(_handle, NativeMethods.HwndTopmost, left, top, width, height,
             NativeMethods.SwpNoActivate | NativeMethods.SwpShowWindow);
+        _lastWindowRefresh = _clock.Elapsed;
 
         var dpiScale = Math.Max(1, NativeMethods.GetDpiForWindow(_handle)) / 96d;
         _lastDpiScale = dpiScale;
@@ -298,6 +320,20 @@ internal sealed class CursorOverlayWindow : Window
         UpdateNativeTracking(false);
         _trail.Clear();
         _cursorValid = false;
+        _renderInvalidated = true;
+        if (IsVisible)
+        {
+            Hide();
+        }
+    }
+
+    private void ResetAfterIdle()
+    {
+        UpdateNativeTracking(false);
+        _trail.Clear();
+        _cursorValid = false;
+        _lastForegroundCheck = null;
+        _lastWindowRefresh = TimeSpan.Zero;
         _renderInvalidated = true;
         if (IsVisible)
         {

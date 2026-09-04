@@ -6,7 +6,8 @@
            Language="1033"
            Scope="perUser">
     <SummaryInformation Description="Passive high-contrast cursor overlay" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of HoloMouse is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of HoloMouse is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="LocalAppDataFolder">

@@ -14,7 +14,8 @@
     <RootNamespace>HoloMouse.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\HoloMouse.ico</ApplicationIcon>
-    <Version>0.2.0-alpha.4</Version>
+    <Version>0.2.0-alpha.5</Version>
+    <FileVersion>0.2.0.5</FileVersion>
     <Description>Open-source Windows alternative to YoloMouse with high-contrast cursor overlays, Halo Assist, app profiles, and local cursor imports.</Description>
     <RepositoryUrl>https://github.com/saboshi69/HoloMouse</RepositoryUrl>
   </PropertyGroup>

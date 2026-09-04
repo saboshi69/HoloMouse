@@ -32,6 +32,7 @@ Seeing League's original cursor in Custom pointer overlay mode is normal. HoloMo
 - Size, hotspot, opacity, glow, pulse, hue cycling, and trail controls
 - Trails disabled by default
 - Dedicated high-resolution cursor tracking up to 240 Hz when trails are off
+- Automatic overlay recovery after sleep, display idle, and session unlock
 - Custom pointer overlay and Halo Assist modes
 - Tray controls, start with Windows, and global pause hotkey
 - Local configuration with automatic backup recovery
@@ -88,7 +89,7 @@ Configuration and imported assets are stored under `%LOCALAPPDATA%\HoloMouse`.
 
 ## Release trust
 
-`0.2.0-alpha.4` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
+`0.2.0-alpha.5` is an unsigned development build. Stable releases require Authenticode signing and League/Vanguard validation. Release artifacts include an SPDX SBOM and SHA-256 checksums.
 
 ## Legal
 

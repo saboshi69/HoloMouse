@@ -8,7 +8,7 @@ Stable release sign-off requires recording each result and the tested HoloMouse,
 - Clean standard-user install, upgrade, repair, and uninstall
 - Portable ZIP from a writable and read-only location
 - Start with Windows on/off and executable relocation warning
-- Close-to-tray, explicit exit, second-instance activation, session lock/unlock
+- Close-to-tray, explicit exit, second-instance activation, session lock/unlock, sleep/resume, and display idle/wake
 - 100%, 125%, 150%, and 200% DPI
 - Mixed-DPI dual monitors, negative monitor coordinates, display disconnect/reconnect
 - Pause hotkey success and collision with another app

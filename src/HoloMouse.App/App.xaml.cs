@@ -21,8 +21,9 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _singleInstance.ActivationRequested += (_, _) => Dispatcher.Invoke(ShowMainWindow);
+        _singleInstance.ActivationRequested += (_, _) => Dispatcher.BeginInvoke(ShowMainWindow);
         SystemEvents.SessionSwitch += OnSessionSwitch;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         _window = new MainWindow();
         MainWindow = _window;
@@ -50,11 +51,24 @@ public partial class App : System.Windows.Application
     private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
     {
         _window?.SetSessionLocked(e.Reason == SessionSwitchReason.SessionLock);
+        if (e.Reason == SessionSwitchReason.SessionUnlock)
+        {
+            _window?.RecoverAfterIdle();
+        }
+    }
+
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume)
+        {
+            _window?.RecoverAfterIdle();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.SessionSwitch -= OnSessionSwitch;
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         _window?.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);

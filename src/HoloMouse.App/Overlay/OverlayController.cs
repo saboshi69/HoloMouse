@@ -14,6 +14,7 @@ public sealed class OverlayController : IDisposable
     private CursorTheme? _designerPreviewTheme;
     private bool _paused;
     private bool _sessionLocked;
+    private long _recoveryVersion;
     private bool _disposed;
 
     public OverlayController(AppConfiguration configuration)
@@ -82,6 +83,14 @@ public sealed class OverlayController : IDisposable
         }
     }
 
+    public void RecoverAfterIdle()
+    {
+        lock (_gate)
+        {
+            _recoveryVersion++;
+        }
+    }
+
     private OverlaySnapshot GetSnapshot()
     {
         lock (_gate)
@@ -91,7 +100,8 @@ public sealed class OverlayController : IDisposable
                 _paused,
                 _sessionLocked,
                 _designerPreviewProfile,
-                _designerPreviewTheme);
+                _designerPreviewTheme,
+                _recoveryVersion);
         }
     }
 
@@ -126,4 +136,5 @@ internal sealed record OverlaySnapshot(
     bool Paused,
     bool SessionLocked,
     CursorProfile? DesignerPreviewProfile,
-    CursorTheme? DesignerPreviewTheme);
+    CursorTheme? DesignerPreviewTheme,
+    long RecoveryVersion = 0);
