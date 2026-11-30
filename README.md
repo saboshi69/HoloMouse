@@ -8,7 +8,7 @@ The default profile supports `League of Legends.exe` with **Aurora Glow Circle**
 
 ## Quick start
 
-1. Download the Windows x64 MSI or portable ZIP from Releases.
+1. Download the [Windows x64 MSI installer](https://github.com/saboshi69/HoloMouse/releases/download/0.2.0-alpha.5/HoloMouse-0.2.0-alpha.5-win-x64.msi) or the [portable ZIP](https://github.com/saboshi69/HoloMouse/releases/download/0.2.0-alpha.5/HoloMouse-0.2.0-alpha.5-win-x64.zip). Checksums and the SBOM are available on the [alpha release page](https://github.com/saboshi69/HoloMouse/releases/tag/0.2.0-alpha.5).
 2. Install the MSI, or extract the ZIP and run `HoloMouse.exe`.
 3. Run League in borderless or windowed mode. The default Aurora halo activates automatically.
 4. To customize it, select the League profile, choose a cursor design, and select **Save profile**.
